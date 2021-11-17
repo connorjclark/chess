@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "type": "module",
+  "author": "Connor Clark <cjamcl@gmail.com>",
+  "devDependencies": {
+    "mocha": "^9.1.3"
+  }
+}

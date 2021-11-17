@@ -1,6 +1,9 @@
+// https://www.chessprogramming.org/
+// TODO: encode pieces in 64 bit number
+// TODO: moves, plys
+
 const STARTING_POSITION = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
-// TODO: encode pieces in 64 bit number
 const PIECES = {
   ROOK: 0,
   KNIGHT: 1,
@@ -43,13 +46,16 @@ const ALL_DIRECTIONS = [
 ];
 
 let board = [];
+let state = {
+  pawnVulnerableToEnPassantFile: null,
+};
 
 let isWhiteTurn = true;
 
 /**
  * @param {string} fen
  */
-function init(fen) {
+function init(fen = STARTING_POSITION) {
   const [piecePositions, next, castling, enPassant, halfMoveClock, fullMoveClock] = fen.split(' ')
 
   for (let rank = 0; rank < 8; rank++) {
@@ -68,17 +74,19 @@ function init(fen) {
       file = 0;
       rank += 1;
     } else {
-      const isWhite = /[a-z]/.test(char);
+      const isWhite = /[A-Z]/.test(char);
       const type = PIECES_BY_SHORTHAND[char.toLowerCase()];
-      board[rank][file] = { isWhite, type };
-      if (type === PIECES.PAWN) {
-        board[rank][file].enPassantVulnerable = false;
-      }
+      board[7 - rank][file] = { isWhite, type };
       file += 1;
     }
   }
 
   isWhiteTurn = next === 'w';
+
+  if (enPassant !== '-') {
+    const square = { r: Number(enPassant[1]) - 1, f: enPassant[0].charCodeAt(0) - 'a'.charCodeAt(0) };
+    state.pawnVulnerableToEnPassantFile = square.f;
+  }
 }
 
 const moveStack = [];
@@ -86,18 +94,38 @@ let squaresUnderAttackByWhite = [];
 let squaresUnderAttackByBlack = [];
 
 function makeMove(move) {
-  const { from, to } = move;
+  const { from, to, capture } = move;
   const fromPiece = board[from.r][from.f];
   if (!fromPiece) throw new Error('invalid move');
 
   const toPiece = board[to.r][to.f];
   if (toPiece && toPiece.isWhite === fromPiece.isWhite) throw new Error('invalid move');
 
+  let stateChange = move.stateChange;
+
+  if (fromPiece.type === PIECES.PAWN && Math.abs(from.r - to.r) === 2) {
+    stateChange = stateChange || {};
+    stateChange.pawnVulnerableToEnPassantFile = from.r;
+  } else if (state.pawnVulnerableToEnPassantFile) {
+    stateChange = stateChange || {};
+    stateChange.pawnVulnerableToEnPassantFile = null;
+  }
+
   squaresUnderAttackByWhite = [];
   squaresUnderAttackByBlack = [];
-  moveStack.push({ move, from: board[from.r][from.f], to: board[to.r][to.f], squaresUnderAttackByWhite, squaresUnderAttackByBlack });
+  moveStack.push({
+    move,
+    from: board[from.r][from.f],
+    to: board[to.r][to.f],
+    captured: capture ? board[capture.r][capture.f] : null,
+    squaresUnderAttackByWhite,
+    squaresUnderAttackByBlack,
+    state,
+  });
   board[to.r][to.f] = board[from.r][from.f];
   board[from.r][from.f] = null;
+  if (capture) board[capture.r][capture.f] = null;
+  if (stateChange) state = { ...state, ...stateChange };
 
   for (const move of generateMoves(true)) {
     squaresUnderAttackByWhite.push(move.to);
@@ -112,11 +140,13 @@ function undoMove(move) {
   const moveState = moveStack.pop();
   if (moveState.move !== move) throw new Error('unexpected undo');
 
-  const { from, to } = moveState.move;
+  const { from, to, capture } = move;
   board[from.r][from.f] = moveState.from;
   board[to.r][to.f] = moveState.to;
+  if (moveState.captured) board[capture.r][capture.f] = moveState.captured;
   squaresUnderAttackByWhite = moveState.squaresUnderAttackByWhite;
   squaresUnderAttackByBlack = moveState.squaresUnderAttackByBlack;
+  state = moveState.state;
 }
 
 function isUnderAttack(square, byWhite) {
@@ -139,15 +169,25 @@ function generateMoves(forWhite) {
     return true;
   }
 
-  // Only used for pawns.
-  function addMoveIfCapture({ from, to }) {
+  function addMoveIfPawnCapture({ from, to }) {
     if (!isInBounds(to)) return;
 
     const piece = board[to.r][to.f];
     if (!piece) return;
     if (piece.isWhite === forWhite) return;
 
-    moves.push({ from, to, pieceState: { enPassantVulnerable: false } });
+    moves.push({ from, to });
+  }
+
+  function addMoveIfPawnCaptureEnPassant({ from }) {
+    const to = { r: from.r + pawnDir, f: state.pawnVulnerableToEnPassantFile };
+    const capture = { r: from.r, f: state.pawnVulnerableToEnPassantFile };
+
+    const piece = board[capture.r][capture.f];
+    if (!piece) return;
+    if (piece.isWhite === forWhite) return;
+
+    moves.push({ from, to, capture });
   }
 
   /**
@@ -191,14 +231,12 @@ function generateMoves(forWhite) {
                 to: { r: rank + pawnDir, f: file },
                 // TODO handle promotion
                 promotion: pieceType,
-                pieceState: { enPassantVulnerable: false },
               });
             }
           } else {
             moves.push({
               from,
               to: { r: rank + pawnDir, f: file },
-              pieceState: { enPassantVulnerable: false },
             });
           }
         }
@@ -207,13 +245,17 @@ function generateMoves(forWhite) {
           moves.push({
             from,
             to: { r: rank + pawnDir * 2, f: file },
-            // TODO
-            pieceState: { enPassantVulnerable: true },
           });
         }
 
-        addMoveIfCapture({ from, to: { r: rank + pawnDir, f: file - 1 } });
-        addMoveIfCapture({ from, to: { r: rank + pawnDir, f: file + 1 } });
+        addMoveIfPawnCapture({ from, to: { r: rank + pawnDir, f: file - 1 } });
+        addMoveIfPawnCapture({ from, to: { r: rank + pawnDir, f: file + 1 } });
+
+        const enPassantFileDiff =
+          state.pawnVulnerableToEnPassantFile && Math.abs(state.pawnVulnerableToEnPassantFile - file);
+        if (enPassantFileDiff === 1) {
+          addMoveIfPawnCaptureEnPassant({ from });
+        }
       } else if (piece.type === PIECES.KING) {
         tryDirections(from, ALL_DIRECTIONS, 1);
         // TODO castling
@@ -283,7 +325,7 @@ function findPiece(type, forWhite) {
 
 function isKingInCheck(forWhite) {
   const kingSquare = findPiece(PIECES.KING, forWhite);
-  return isUnderAttack(kingSquare, !forWhite);
+  return kingSquare && isUnderAttack(kingSquare, !forWhite);
 }
 
 function generateLegalMoves() {
@@ -305,11 +347,25 @@ function generateLegalMoves() {
   return legalMoves;
 }
 
-function draw() {
-  let str = '';
+function squareToString(square) {
+  const file = String.fromCharCode('a'.charCodeAt(0) + square.f);
+  return `${file}${square.r + 1}`;
+}
 
-  for (let rank = 0; rank < 8; rank++) {
-    for (let file = 0; file < 8; file++) {
+function draw(enableFormatting = true) {
+  let str = '';
+  const underline = enableFormatting ? '\x1b[4m' : '';
+  const reset = enableFormatting ? '\x1b[0m' : '';
+
+  str += `  ${underline}abcdefgh${reset}\n`;
+
+  for (let rank = 7; rank >= 0; rank--) {
+    for (let file = -1; file < 8; file++) {
+      if (file === -1) {
+        str += (rank + 1) + ' ';
+        continue;
+      }
+
       const piece = board[rank][file];
       if (!piece) {
         str += '.';
@@ -317,76 +373,30 @@ function draw() {
       }
 
       const char = SHORTHAND_BY_PIECE[piece.type];
-      if (piece.isWhite) str += char;
-      else str += char.toUpperCase();
+      if (piece.isWhite) str += char.toUpperCase();
+      else str += char;
     }
 
     str += '\n';
   }
 
-  console.log(str);
+  return str;
 }
 
-function main() {
-  init(STARTING_POSITION);
-  draw();
-
-  setInterval(() => {
-    const moves = generateLegalMoves();
-    if (moves.length === 0) {
-      const result = isKingInCheck(isWhiteTurn) ? `${isWhiteTurn ? 'black' : 'white'} wins` : 'draw';
-      console.log({ result, isWhiteTurn });
-      process.exit(0);
-    }
-
-    const nextMove = moves[Math.floor(Math.random() * moves.length)];
-    makeMove(nextMove);
-    draw();
-    isWhiteTurn = !isWhiteTurn;
-  }, 10);
+function toggleTurn() {
+  isWhiteTurn = !isWhiteTurn;
 }
 
-/**
- * @param {number} depth number of moves (1st by white, 2nd by black...)
- */
-function countAllMoves(depth) {
-  if (depth === 0) return 1;
-
-  let sum = 0;
-  const moves = generateLegalMoves();
-
-  for (const move of moves) {
-    makeMove(move);
-    isWhiteTurn = !isWhiteTurn;
-    sum += countAllMoves(depth - 1);
-    undoMove(move);
-    isWhiteTurn = !isWhiteTurn;
-  }
-
-  return sum;
-}
-
-function test() {
-  for (let i = 0; i <= 8; i++) {
-    init(STARTING_POSITION);
-    const numMoves = countAllMoves(i);
-    console.log(`depth: ${i}, num moves: ${numMoves}`);
-  }
-
-  // 1	20
-  // 2	400
-  // 3	8,902
-  // 4	197,281 --- good to here.
-  // 5	4,865,609
-  // 6	119,060,324
-  // 7	3,195,901,860
-  // 8	84,998,978,956
-  // 9	2,439,530,234,167
-  // 10	69,352,859,712,417
-  // 11	2,097,651,003,696,806
-  // 12	62,854,969,236,701,747
-  // 13	1,981,066,775,000,396,239
-}
-
-// main();
-test();
+export {
+  init,
+  draw,
+  makeMove,
+  undoMove,
+  generateLegalMoves,
+  squareToString,
+  isKingInCheck,
+  state,
+  board,
+  isWhiteTurn,
+  toggleTurn,
+};
