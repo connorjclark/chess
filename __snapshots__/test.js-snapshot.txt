@@ -110,8 +110,8 @@ castling
   "pawnVulnerableToEnPassantFile": null,
   "whiteCastlingQueenside": true,
   "whiteCastlingKingside": true,
-  "blackCastlingQueenside": true,
-  "blackCastlingKingside": true
+  "blackCastlingQueenside": false,
+  "blackCastlingKingside": false
 }
 available moves for K: [
   "e1 -> e2",
@@ -138,8 +138,8 @@ available moves for K: [
   "pawnVulnerableToEnPassantFile": null,
   "whiteCastlingQueenside": false,
   "whiteCastlingKingside": false,
-  "blackCastlingQueenside": true,
-  "blackCastlingKingside": true
+  "blackCastlingQueenside": false,
+  "blackCastlingKingside": false
 }
 
 === perform kingside castling
@@ -157,8 +157,8 @@ available moves for K: [
   "pawnVulnerableToEnPassantFile": null,
   "whiteCastlingQueenside": false,
   "whiteCastlingKingside": false,
-  "blackCastlingQueenside": true,
-  "blackCastlingKingside": true
+  "blackCastlingQueenside": false,
+  "blackCastlingKingside": false
 }
 
 === blocked from castling, king in check
@@ -176,8 +176,8 @@ available moves for K: [
   "pawnVulnerableToEnPassantFile": null,
   "whiteCastlingQueenside": true,
   "whiteCastlingKingside": true,
-  "blackCastlingQueenside": true,
-  "blackCastlingKingside": true
+  "blackCastlingQueenside": false,
+  "blackCastlingKingside": false
 }
 
 === blocked from queenside castling, intermediate square in check
@@ -195,6 +195,6 @@ available moves for K: [
   "pawnVulnerableToEnPassantFile": null,
   "whiteCastlingQueenside": true,
   "whiteCastlingKingside": true,
-  "blackCastlingQueenside": true,
-  "blackCastlingKingside": true
+  "blackCastlingQueenside": false,
+  "blackCastlingKingside": false
 }

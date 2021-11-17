@@ -175,6 +175,7 @@ function countAllMoves(depth) {
   return sum;
 }
 
+// https://www.chessprogramming.org/Perft_Results
 function test() {
   for (let i = 0; i <= 5; i++) {
     chess.init();
@@ -186,7 +187,7 @@ function test() {
   // 2	400
   // 3	8,902
   // 4	197,281 --- good to here.
-  // 5	4,865,609 --- get ~4,865,400
+  // 5	4,865,609 --- get ~4,865,425
   // 6	119,060,324
   // 7	3,195,901,860
   // 8	84,998,978,956

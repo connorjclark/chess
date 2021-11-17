@@ -235,9 +235,10 @@ function generateMoves(forWhite) {
     moves.push({ from, to });
   }
 
-  function addMoveIfPawnCaptureEnPassant({ from }) {
+  function addMoveIfPawnCaptureEnPassant({ from, capture }) {
+    if (!isInBounds(capture)) return;
+
     const to = { r: from.r + pawnDir, f: state.pawnVulnerableToEnPassantFile };
-    const capture = { r: from.r, f: state.pawnVulnerableToEnPassantFile };
 
     const piece = board[capture.r][capture.f];
     if (!piece) return;
@@ -349,9 +350,16 @@ function generateMoves(forWhite) {
         addMoveIfPawnCapture({ from, to: { r: rank + pawnDir, f: file + 1 } });
 
         const enPassantFileDiff =
-          state.pawnVulnerableToEnPassantFile && Math.abs(state.pawnVulnerableToEnPassantFile - file);
+          state.pawnVulnerableToEnPassantFile !== null && Math.abs(state.pawnVulnerableToEnPassantFile - file);
         if (enPassantFileDiff === 1) {
-          addMoveIfPawnCaptureEnPassant({ from });
+          addMoveIfPawnCaptureEnPassant({
+            from,
+            capture: { r: rank, f: file - 1 },
+          });
+          addMoveIfPawnCaptureEnPassant({
+            from,
+            capture: { r: rank, f: file + 1 },
+          });
         }
       } else if (piece.type === PIECES.KING) {
         tryDirections(from, ALL_DIRECTIONS, 1);
