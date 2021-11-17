@@ -283,6 +283,9 @@ function generateMoves(forWhite) {
   return moves;
 }
 
+/**
+ * Negative score is black advantage, positive is white advantage.
+ */
 function evaluatePosition() {
   const pieceValues = {
     [PIECES.PAWN]: 1,
@@ -328,13 +331,13 @@ function isKingInCheck(forWhite) {
   return kingSquare && isUnderAttack(kingSquare, !forWhite);
 }
 
-function generateLegalMoves() {
+function generateLegalMoves(sortByEvaluator = false) {
   const moveScores = new Map();
 
   const legalMoves = generateMoves(isWhiteTurn).filter((move) => {
     makeMove(move);
     const putsKingInCheck = isKingInCheck(isWhiteTurn);
-    if (!putsKingInCheck) {
+    if (sortByEvaluator && !putsKingInCheck) {
       moveScores.set(move, evaluatePosition());
     }
     undoMove(move);
@@ -342,7 +345,14 @@ function generateLegalMoves() {
     return !putsKingInCheck;
   });
 
-  legalMoves.sort((a, b) => moveScores.get(b) - moveScores.get(a));
+  if (sortByEvaluator) {
+    // Return best moves for current player first.
+    if (isWhiteTurn) {
+      legalMoves.sort((a, b) => moveScores.get(b) - moveScores.get(a));
+    } else {
+      legalMoves.sort((a, b) => moveScores.get(a) - moveScores.get(b));
+    }
+  }
 
   return legalMoves;
 }
