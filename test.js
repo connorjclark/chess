@@ -1,3 +1,4 @@
+import { assert } from 'console';
 import fs from 'fs';
 import * as chess from './lib.js';
 
@@ -41,6 +42,7 @@ function snapshot(text, name) {
   console.log(expectedSnapshots[name]);
   console.log('----------- but got: ');
   console.log(text);
+  throw new Error('unexpect snapshot');
 }
 
 let text = '';
@@ -57,9 +59,21 @@ function section(name) {
   add(`\n=== ${name}\n\n`);
 }
 
-function addAvailableMoves() {
-  const moves = chess.generateLegalMoves();
-  add('available moves: ');
+function addAvailableMoves(pieceFilter) {
+  if (pieceFilter) pieceFilter.isWhite = chess.isWhiteTurn;
+
+  let moves = chess.generateLegalMoves();
+  if (pieceFilter) {
+    moves = moves.filter(move => {
+      return chess.board[move.from.r][move.from.f].type === pieceFilter.type;
+    });
+  }
+
+  if (pieceFilter) {
+    add(`available moves for ${chess.pieceToStringSingleChar(pieceFilter)}: `);
+  } else {
+    add('available moves: ');
+  }
   add(moves.map(move => {
     return chess.squareToString(move.from) + ' -> ' + chess.squareToString(move.to);
   }));
@@ -100,6 +114,44 @@ describe('Chess', () => {
     chess.makeMove(advanceMove);
     text += chess.draw(false);
     add(chess.state);
+  });
+
+  it('castling', () => {
+    chess.init('8/8/8/8/8/8/8/R3K2R w KQ - 0 1');
+    text += chess.draw(false);
+    add(chess.state);
+
+    const moves = addAvailableMoves({ type: chess.PIECES.KING });
+
+    section('perform queenside castling');
+    const queensideMove = moves.find(move => chess.squareToString(move.to) === 'g1');
+    chess.makeMove(queensideMove);
+    text += chess.draw(false);
+    add(chess.state);
+    chess.undoMove(queensideMove);
+
+    section('perform kingside castling');
+    const kingsideMove = moves.find(move => chess.squareToString(move.to) === 'c1');
+    chess.makeMove(kingsideMove);
+    text += chess.draw(false);
+    add(chess.state);
+    chess.undoMove(kingsideMove);
+
+    section('blocked from castling, king in check');
+    chess.init('8/8/8/8/8/4r3/8/R3K2R w KQ - 0 1');
+    text += chess.draw(false);
+    add(chess.state);
+
+    assert(!moves.find(move => chess.squareToString(move.to) === 'g1'));
+    assert(!moves.find(move => chess.squareToString(move.to) === 'c1'));
+
+    section('blocked from queenside castling, intermediate square in check');
+    chess.init('8/8/8/8/8/3n4/8/R3K2R w KQ - 0 1');
+    text += chess.draw(false);
+    add(chess.state);
+
+    assert(!moves.find(move => chess.squareToString(move.to) === 'g1'));
+    assert(moves.find(move => chess.squareToString(move.to) === 'c1'));
   });
 });
 

@@ -10,11 +10,15 @@ en passant
 2 ........
 1 ........
 {
-  "pawnVulnerableToEnPassantFile": 4
+  "pawnVulnerableToEnPassantFile": 4,
+  "whiteCastlingQueenside": false,
+  "whiteCastlingKingside": false,
+  "blackCastlingQueenside": false,
+  "blackCastlingKingside": false
 }
 available moves: [
-  "f5 -> e6",
-  "f5 -> f6"
+  "f5 -> f6",
+  "f5 -> e6"
 ]
 
 === perform en passant
@@ -41,7 +45,11 @@ available moves: [
 2 ........
 1 ........
 {
-  "pawnVulnerableToEnPassantFile": null
+  "pawnVulnerableToEnPassantFile": null,
+  "whiteCastlingQueenside": false,
+  "whiteCastlingKingside": false,
+  "blackCastlingQueenside": false,
+  "blackCastlingKingside": false
 }
 
 +++++++++++++++++++
@@ -57,7 +65,11 @@ starting position
 2 PPPPPPPP
 1 RNBQKBNR
 {
-  "pawnVulnerableToEnPassantFile": null
+  "pawnVulnerableToEnPassantFile": null,
+  "whiteCastlingQueenside": true,
+  "whiteCastlingKingside": true,
+  "blackCastlingQueenside": true,
+  "blackCastlingKingside": true
 }
 available moves: [
   "b1 -> a3",
@@ -81,3 +93,108 @@ available moves: [
   "h2 -> h3",
   "h2 -> h4"
 ]
+
++++++++++++++++++++
+castling
++++++++++++++++++++
+  abcdefgh
+8 ........
+7 ........
+6 ........
+5 ........
+4 ........
+3 ........
+2 ........
+1 R...K..R
+{
+  "pawnVulnerableToEnPassantFile": null,
+  "whiteCastlingQueenside": true,
+  "whiteCastlingKingside": true,
+  "blackCastlingQueenside": true,
+  "blackCastlingKingside": true
+}
+available moves for K: [
+  "e1 -> e2",
+  "e1 -> d1",
+  "e1 -> f1",
+  "e1 -> d2",
+  "e1 -> f2",
+  "e1 -> c1",
+  "e1 -> g1"
+]
+
+=== perform queenside castling
+
+  abcdefgh
+8 ........
+7 ........
+6 ........
+5 ........
+4 ........
+3 ........
+2 ........
+1 R....RK.
+{
+  "pawnVulnerableToEnPassantFile": null,
+  "whiteCastlingQueenside": false,
+  "whiteCastlingKingside": false,
+  "blackCastlingQueenside": true,
+  "blackCastlingKingside": true
+}
+
+=== perform kingside castling
+
+  abcdefgh
+8 ........
+7 ........
+6 ........
+5 ........
+4 ........
+3 ........
+2 ........
+1 ..KR...R
+{
+  "pawnVulnerableToEnPassantFile": null,
+  "whiteCastlingQueenside": false,
+  "whiteCastlingKingside": false,
+  "blackCastlingQueenside": true,
+  "blackCastlingKingside": true
+}
+
+=== blocked from castling, king in check
+
+  abcdefgh
+8 ........
+7 ........
+6 ........
+5 ........
+4 ........
+3 ....r...
+2 ........
+1 R...K..R
+{
+  "pawnVulnerableToEnPassantFile": null,
+  "whiteCastlingQueenside": true,
+  "whiteCastlingKingside": true,
+  "blackCastlingQueenside": true,
+  "blackCastlingKingside": true
+}
+
+=== blocked from queenside castling, intermediate square in check
+
+  abcdefgh
+8 ........
+7 ........
+6 ........
+5 ........
+4 ........
+3 ...n....
+2 ........
+1 R...K..R
+{
+  "pawnVulnerableToEnPassantFile": null,
+  "whiteCastlingQueenside": true,
+  "whiteCastlingKingside": true,
+  "blackCastlingQueenside": true,
+  "blackCastlingKingside": true
+}

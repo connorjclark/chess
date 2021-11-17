@@ -45,10 +45,17 @@ const ALL_DIRECTIONS = [
   ...DIAGONAL_DIRECTIONS,
 ];
 
-let board = [];
-let state = {
+const INITIAL_STATE = {
   pawnVulnerableToEnPassantFile: null,
-};
+  // true if still possible.
+  whiteCastlingQueenside: true,
+  whiteCastlingKingside: true,
+  blackCastlingQueenside: true,
+  blackCastlingKingside: true,
+}
+
+let board = [];
+let state = { ...INITIAL_STATE };
 
 let isWhiteTurn = true;
 
@@ -56,6 +63,8 @@ let isWhiteTurn = true;
  * @param {string} fen
  */
 function init(fen = STARTING_POSITION) {
+  state = { ...INITIAL_STATE };
+
   const [piecePositions, next, castling, enPassant, halfMoveClock, fullMoveClock] = fen.split(' ')
 
   for (let rank = 0; rank < 8; rank++) {
@@ -83,20 +92,29 @@ function init(fen = STARTING_POSITION) {
 
   isWhiteTurn = next === 'w';
 
+  if (!castling.includes('Q')) state.whiteCastlingQueenside = false;
+  if (!castling.includes('K')) state.whiteCastlingKingside = false;
+  if (!castling.includes('q')) state.blackCastlingQueenside = false;
+  if (!castling.includes('k')) state.blackCastlingKingside = false;
+
   if (enPassant !== '-') {
     const square = { r: Number(enPassant[1]) - 1, f: enPassant[0].charCodeAt(0) - 'a'.charCodeAt(0) };
     state.pawnVulnerableToEnPassantFile = square.f;
   }
+
+  moveStack = [];
 }
 
-const moveStack = [];
+let moveStack = [];
 let squaresUnderAttackByWhite = [];
 let squaresUnderAttackByBlack = [];
 
 function makeMove(move) {
-  const { from, to, capture } = move;
+  const { from, to, capture, secondaryFrom, secondaryTo } = move;
   const fromPiece = board[from.r][from.f];
-  if (!fromPiece) throw new Error('invalid move');
+  if (!fromPiece) {
+    throw new Error('invalid move');
+  }
 
   const toPiece = board[to.r][to.f];
   if (toPiece && toPiece.isWhite === fromPiece.isWhite) throw new Error('invalid move');
@@ -111,12 +129,42 @@ function makeMove(move) {
     stateChange.pawnVulnerableToEnPassantFile = null;
   }
 
+  if (fromPiece.type === PIECES.KING) {
+    if (isWhiteTurn && (state.whiteCastlingKingside || state.whiteCastlingQueenside)) {
+      stateChange = stateChange || {};
+      stateChange.whiteCastlingKingside = false;
+      stateChange.whiteCastlingQueenside = false;
+    } else if (!isWhiteTurn && (state.blackCastlingKingside || state.blackCastlingQueenside)) {
+      stateChange = stateChange || {};
+      stateChange.blackCastlingKingside = false;
+      stateChange.blackCastlingQueenside = false;
+    }
+  }
+
+  if (fromPiece.type === PIECES.ROOK) {
+    if (isWhiteTurn && from.f === 0 && state.whiteCastlingQueenside) {
+      stateChange = stateChange || {};
+      stateChange.whiteCastlingQueenside = false;
+    } else if (isWhiteTurn && from.f === 7 && state.whiteCastlingKingside) {
+      stateChange = stateChange || {};
+      stateChange.whiteCastlingKingside = false;
+    } else if (!isWhiteTurn && from.f === 0 && state.blackCastlingQueenside) {
+      stateChange = stateChange || {};
+      stateChange.blackCastlingQueenside = false;
+    } else if (!isWhiteTurn && from.f === 7 && state.blackCastlingKingside) {
+      stateChange = stateChange || {};
+      stateChange.blackCastlingKingside = false;
+    }
+  }
+
   squaresUnderAttackByWhite = [];
   squaresUnderAttackByBlack = [];
   moveStack.push({
     move,
     from: board[from.r][from.f],
     to: board[to.r][to.f],
+    secondaryFrom: secondaryFrom ? board[secondaryFrom.r][secondaryFrom.f] : null,
+    secondaryTo: secondaryTo ? board[secondaryTo.r][secondaryTo.f] : null,
     captured: capture ? board[capture.r][capture.f] : null,
     squaresUnderAttackByWhite,
     squaresUnderAttackByBlack,
@@ -124,6 +172,10 @@ function makeMove(move) {
   });
   board[to.r][to.f] = board[from.r][from.f];
   board[from.r][from.f] = null;
+  if (secondaryFrom && secondaryTo) {
+    board[secondaryTo.r][secondaryTo.f] = board[secondaryFrom.r][secondaryFrom.f];
+    board[secondaryFrom.r][secondaryFrom.f] = null;
+  }
   if (capture) board[capture.r][capture.f] = null;
   if (stateChange) state = { ...state, ...stateChange };
 
@@ -140,10 +192,14 @@ function undoMove(move) {
   const moveState = moveStack.pop();
   if (moveState.move !== move) throw new Error('unexpected undo');
 
-  const { from, to, capture } = move;
+  const { from, to, capture, secondaryFrom, secondaryTo } = move;
   board[from.r][from.f] = moveState.from;
   board[to.r][to.f] = moveState.to;
   if (moveState.captured) board[capture.r][capture.f] = moveState.captured;
+  if (secondaryFrom && secondaryTo) {
+    board[secondaryFrom.r][secondaryFrom.f] = moveState.secondaryFrom;
+    board[secondaryTo.r][secondaryTo.f] = moveState.secondaryTo;
+  }
   squaresUnderAttackByWhite = moveState.squaresUnderAttackByWhite;
   squaresUnderAttackByBlack = moveState.squaresUnderAttackByBlack;
   state = moveState.state;
@@ -216,6 +272,47 @@ function generateMoves(forWhite) {
     }
   }
 
+  function tryCastling(kingSquare) {
+    const queenside = forWhite ? state.whiteCastlingQueenside : state.blackCastlingQueenside;
+    const kingside = forWhite ? state.whiteCastlingKingside : state.blackCastlingKingside;
+    if (!queenside && !kingside) return;
+
+    // TODO castling
+    // The king has not previously moved;
+    // Your chosen rook has not previously moved;
+    // There must be no pieces between the king and the chosen rook;
+    // The king is not currently in check;
+    // Your king must not pass through a square that is under attack by enemy pieces;
+    // The king must not end up in check.
+
+    if (isUnderAttack(kingSquare, !forWhite)) return;
+
+    function trySide(castlingSquare) {
+      const dir = kingSquare.f - castlingSquare.f > 0 ? -1 : 1;
+      for (let i = kingSquare.f + dir; i >= 1 && i < 7; i += dir) {
+        if (board[kingSquare.r][i]) return;
+      }
+      for (let i = kingSquare.f + dir; i >= 0 && i < 8; i += dir) {
+        if (isUnderAttack({ f: i, r: kingSquare.r }, !forWhite)) return;
+      }
+
+      // TODO: not needed?
+      const stateChange = forWhite ?
+        { whiteCastlingQueenside: false, whiteCastlingKingside: false } :
+        { blackCastlingQueenside: false, blackCastlingKingside: false };
+      moves.push({
+        from: kingSquare,
+        to: { f: kingSquare.f + dir * 2, r: kingSquare.r },
+        stateChange,
+        secondaryFrom: castlingSquare,
+        secondaryTo: { f: kingSquare.f + dir, r: kingSquare.r },
+      });
+    }
+
+    if (queenside) trySide({ f: 0, r: kingSquare.r });
+    if (kingside) trySide({ f: 7, r: kingSquare.r });
+  }
+
   for (let rank = 0; rank < 8; rank++) {
     for (let file = 0; file < 8; file++) {
       const piece = board[rank][file];
@@ -258,7 +355,7 @@ function generateMoves(forWhite) {
         }
       } else if (piece.type === PIECES.KING) {
         tryDirections(from, ALL_DIRECTIONS, 1);
-        // TODO castling
+        tryCastling(from);
       } else if (piece.type === PIECES.BISHOP) {
         tryDirections(from, DIAGONAL_DIRECTIONS, 8);
       } else if (piece.type === PIECES.QUEEN) {
@@ -362,6 +459,12 @@ function squareToString(square) {
   return `${file}${square.r + 1}`;
 }
 
+function pieceToStringSingleChar(piece) {
+  const char = SHORTHAND_BY_PIECE[piece.type];
+  if (piece.isWhite) return char.toUpperCase();
+  return char;
+}
+
 function draw(enableFormatting = true) {
   let str = '';
   const underline = enableFormatting ? '\x1b[4m' : '';
@@ -382,9 +485,7 @@ function draw(enableFormatting = true) {
         continue;
       }
 
-      const char = SHORTHAND_BY_PIECE[piece.type];
-      if (piece.isWhite) str += char.toUpperCase();
-      else str += char;
+      str += pieceToStringSingleChar(piece);
     }
 
     str += '\n';
@@ -398,12 +499,16 @@ function toggleTurn() {
 }
 
 export {
+  PIECES,
+  PIECES_BY_SHORTHAND,
+  SHORTHAND_BY_PIECE,
   init,
   draw,
   makeMove,
   undoMove,
   generateLegalMoves,
   squareToString,
+  pieceToStringSingleChar,
   isKingInCheck,
   state,
   board,
