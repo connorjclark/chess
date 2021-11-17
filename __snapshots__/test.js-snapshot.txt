@@ -179,6 +179,15 @@ available moves for K: [
   "blackCastlingQueenside": false,
   "blackCastlingKingside": false
 }
+{
+  "inCheck": true
+}
+available moves for K: [
+  "e1 -> d1",
+  "e1 -> f1",
+  "e1 -> d2",
+  "e1 -> f2"
+]
 
 === blocked from queenside castling, intermediate square in check
 
@@ -188,7 +197,7 @@ available moves for K: [
 6 ........
 5 ........
 4 ........
-3 ...n....
+3 ..n.....
 2 ........
 1 R...K..R
 {
@@ -197,4 +206,34 @@ available moves for K: [
   "whiteCastlingKingside": true,
   "blackCastlingQueenside": false,
   "blackCastlingKingside": false
+}
+available moves for K: [
+  "e1 -> f1",
+  "e1 -> d2",
+  "e1 -> f2",
+  "e1 -> g1"
+]
+
++++++++++++++++++++
+checkmate
++++++++++++++++++++
+  abcdefgh
+8 r.bqk.nr
+7 pppppppp
+6 ........
+5 ........
+4 ....n...
+3 ........
+2 PPPPPbPP
+1 RNBQKBNR
+{
+  "pawnVulnerableToEnPassantFile": null,
+  "whiteCastlingQueenside": true,
+  "whiteCastlingKingside": true,
+  "blackCastlingQueenside": true,
+  "blackCastlingKingside": true
+}
+available moves: []
+{
+  "inCheck": true
 }

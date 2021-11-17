@@ -103,6 +103,16 @@ function init(fen = STARTING_POSITION) {
   }
 
   moveStack = [];
+
+  squaresUnderAttackByWhite = [];
+  for (const move of generateMoves(true)) {
+    squaresUnderAttackByWhite.push(move.to);
+  }
+
+  squaresUnderAttackByBlack = [];
+  for (const move of generateMoves(false)) {
+    squaresUnderAttackByBlack.push(move.to);
+  }
 }
 
 let moveStack = [];
