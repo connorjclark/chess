@@ -59,8 +59,8 @@ function main() {
       const move = {
         from: chess.parseSquareString(moveStr.substr(0, 2)),
         to: chess.parseSquareString(moveStr.substr(2, 2)),
-        // TODO promotion
       };
+      if (moveStr[4]) move.promotion = chess.PIECES_BY_SHORTHAND[moveStr[4]]
       chess.makeMove(move);
       chess.toggleTurn();
     }

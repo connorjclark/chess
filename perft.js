@@ -104,11 +104,12 @@ function bisect(position, depth) {
       encoding: 'utf-8',
     });
     return output.trim().split(' ').map(text => {
-      console.log(text);
-      return {
+      const move = {
         from: chess.parseSquareString(text.substr(0, 2)),
         to: chess.parseSquareString(text.substr(2, 2)),
       };
+      if (text[4]) move.promotion = chess.PIECES_BY_SHORTHAND[text[4].toLowerCase()];
+      return move;
     });
   }
 

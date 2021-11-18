@@ -20,8 +20,8 @@ en passant
   "blackCastlingKingside": false
 }
 available moves: [
-  "f5 -> f6",
-  "f5 -> e6"
+  "f5f6",
+  "f5e6"
 ]
 
 === perform en passant
@@ -75,26 +75,26 @@ starting position
   "blackCastlingKingside": true
 }
 available moves: [
-  "b1 -> a3",
-  "b1 -> c3",
-  "g1 -> f3",
-  "g1 -> h3",
-  "a2 -> a3",
-  "a2 -> a4",
-  "b2 -> b3",
-  "b2 -> b4",
-  "c2 -> c3",
-  "c2 -> c4",
-  "d2 -> d3",
-  "d2 -> d4",
-  "e2 -> e3",
-  "e2 -> e4",
-  "f2 -> f3",
-  "f2 -> f4",
-  "g2 -> g3",
-  "g2 -> g4",
-  "h2 -> h3",
-  "h2 -> h4"
+  "b1a3",
+  "b1c3",
+  "g1f3",
+  "g1h3",
+  "a2a3",
+  "a2a4",
+  "b2b3",
+  "b2b4",
+  "c2c3",
+  "c2c4",
+  "d2d3",
+  "d2d4",
+  "e2e3",
+  "e2e4",
+  "f2f3",
+  "f2f4",
+  "g2g3",
+  "g2g4",
+  "h2h3",
+  "h2h4"
 ]
 
 +++++++++++++++++++
@@ -117,13 +117,13 @@ castling
   "blackCastlingKingside": false
 }
 available moves for K: [
-  "e1 -> e2",
-  "e1 -> d1",
-  "e1 -> f1",
-  "e1 -> d2",
-  "e1 -> f2",
-  "e1 -> c1",
-  "e1 -> g1"
+  "e1e2",
+  "e1d1",
+  "e1f1",
+  "e1d2",
+  "e1f2",
+  "e1c1",
+  "e1g1"
 ]
 
 === perform queenside castling
@@ -186,10 +186,10 @@ available moves for K: [
   "inCheck": true
 }
 available moves for K: [
-  "e1 -> d1",
-  "e1 -> f1",
-  "e1 -> d2",
-  "e1 -> f2"
+  "e1d1",
+  "e1f1",
+  "e1d2",
+  "e1f2"
 ]
 
 === blocked from queenside castling, intermediate square in check
@@ -211,10 +211,10 @@ available moves for K: [
   "blackCastlingKingside": false
 }
 available moves for K: [
-  "e1 -> f1",
-  "e1 -> d2",
-  "e1 -> f2",
-  "e1 -> g1"
+  "e1f1",
+  "e1d2",
+  "e1f2",
+  "e1g1"
 ]
 
 +++++++++++++++++++
@@ -264,3 +264,95 @@ fen
   "roundtrip": "8/8/8/8/8/8/8/R3K2R w KQ - 0 1",
   "equal": true
 }
+
++++++++++++++++++++
+promotion
++++++++++++++++++++
+  abcdefgh
+8 ........
+7 ..P.....
+6 ........
+5 ........
+4 ........
+3 ........
+2 ........
+1 ........
+{
+  "enPassantSquare": null,
+  "whiteCastlingQueenside": false,
+  "whiteCastlingKingside": false,
+  "blackCastlingQueenside": false,
+  "blackCastlingKingside": false
+}
+available moves for P: [
+  "c7c8r",
+  "c7c8n",
+  "c7c8b",
+  "c7c8q"
+]
+  abcdefgh
+8 ..Q.....
+7 ........
+6 ........
+5 ........
+4 ........
+3 ........
+2 ........
+1 ........
+  abcdefgh
+8 ........
+7 ..P.....
+6 ........
+5 ........
+4 ........
+3 ........
+2 ........
+1 ........
+
++++++++++++++++++++
+promotion and capture
++++++++++++++++++++
+  abcdefgh
+8 .r......
+7 ..P.....
+6 ........
+5 ........
+4 ........
+3 ........
+2 ........
+1 ........
+{
+  "enPassantSquare": null,
+  "whiteCastlingQueenside": false,
+  "whiteCastlingKingside": false,
+  "blackCastlingQueenside": false,
+  "blackCastlingKingside": false
+}
+available moves for P: [
+  "c7c8r",
+  "c7c8n",
+  "c7c8b",
+  "c7c8q",
+  "c7b8r",
+  "c7b8n",
+  "c7b8b",
+  "c7b8q"
+]
+  abcdefgh
+8 .Q......
+7 ........
+6 ........
+5 ........
+4 ........
+3 ........
+2 ........
+1 ........
+  abcdefgh
+8 .r......
+7 ..P.....
+6 ........
+5 ........
+4 ........
+3 ........
+2 ........
+1 ........

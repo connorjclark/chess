@@ -167,7 +167,7 @@ let squaresUnderAttackByWhite = [];
 let squaresUnderAttackByBlack = [];
 
 function makeMove(move) {
-  const { from, to, capture, secondaryFrom, secondaryTo } = move;
+  const { from, to, capture, secondaryFrom, secondaryTo, promotion } = move;
   const fromPiece = board[from.r][from.f];
   if (!fromPiece) {
     console.error(draw());
@@ -235,7 +235,11 @@ function makeMove(move) {
     squaresUnderAttackByBlack,
     state,
   });
-  board[to.r][to.f] = board[from.r][from.f];
+  if (promotion !== undefined) {
+    board[to.r][to.f] = { type: promotion, isWhite: isWhiteTurn };
+  } else {
+    board[to.r][to.f] = board[from.r][from.f];
+  }
   board[from.r][from.f] = null;
   if (secondaryFrom && secondaryTo) {
     board[secondaryTo.r][secondaryTo.f] = board[secondaryFrom.r][secondaryFrom.f];
@@ -297,7 +301,19 @@ function generateMoves(forWhite) {
     if (!piece) return;
     if (piece.isWhite === forWhite) return;
 
-    moves.push({ from, to });
+    if (to.r === 0 || to.r === 7) {
+      for (let pieceType of Object.values(PIECES)) {
+        if (pieceType === PIECES.PAWN || pieceType === PIECES.KING) continue;
+
+        moves.push({
+          from,
+          to,
+          promotion: pieceType,
+        });
+      }
+    } else {
+      moves.push({ from, to });
+    }
   }
 
   function addMoveIfPawnCaptureEnPassant({ from, capture }) {
@@ -392,10 +408,11 @@ function generateMoves(forWhite) {
         if (isInBounds({ r: rank + pawnDir, f: file }) && !board[rank + pawnDir][file]) {
           if (rank + pawnDir === pawnPromotionRank) {
             for (let pieceType of Object.values(PIECES)) {
+              if (pieceType === PIECES.PAWN || pieceType === PIECES.KING) continue;
+
               moves.push({
                 from,
                 to: { r: rank + pawnDir, f: file },
-                // TODO handle promotion
                 promotion: pieceType,
               });
             }
@@ -532,7 +549,8 @@ function squareToString(square) {
 }
 
 function moveToString(move) {
-  return `${squareToString(move.from)}${squareToString(move.to)}`;
+  const promotion = move.promotion !== undefined ? SHORTHAND_BY_PIECE[move.promotion] : '';
+  return `${squareToString(move.from)}${squareToString(move.to)}${promotion}`;
 }
 
 function pieceToStringSingleChar(piece) {

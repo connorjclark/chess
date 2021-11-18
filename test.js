@@ -75,9 +75,7 @@ function addAvailableMoves(pieceFilter) {
   } else {
     add('available moves: ');
   }
-  add(moves.map(move => {
-    return chess.squareToString(move.from) + ' -> ' + chess.squareToString(move.to);
-  }));
+  add(moves.map(chess.moveToString));
   return moves;
 }
 
@@ -182,5 +180,39 @@ describe('Chess', () => {
     moves = addAvailableMoves({ type: chess.PIECES.KING });
     assert(moves.find(move => chess.squareToString(move.to) === 'g1'));
     assert(!moves.find(move => chess.squareToString(move.to) === 'c1'));
+  });
+
+  it('promotion', () => {
+    chess.init('8/2P5/8/8/8/8/8/8 w - - 0 1');
+    text += chess.draw(false);
+    add(chess.state);
+
+    const moves = addAvailableMoves({ type: chess.PIECES.PAWN });
+    assert(moves.length === 4);
+    assert(moves.every(m => m.promotion !== undefined));
+
+    const queenPromotionMove = moves.find(m => m.promotion === chess.PIECES.QUEEN);
+    chess.makeMove(queenPromotionMove);
+    add(chess.draw(false));
+
+    chess.undoMove(queenPromotionMove);
+    add(chess.draw(false));
+  });
+
+  it('promotion and capture', () => {
+    chess.init('1r6/2P5/8/8/8/8/8/8 w - - 0 1');
+    text += chess.draw(false);
+    add(chess.state);
+
+    const moves = addAvailableMoves({ type: chess.PIECES.PAWN });
+    assert(moves.length === 8);
+    assert(moves.every(m => m.promotion !== undefined));
+
+    const captureQueenPromotionMove = moves.find(m => m.to.f === 1 && m.promotion === chess.PIECES.QUEEN);
+    chess.makeMove(captureQueenPromotionMove);
+    add(chess.draw(false));
+
+    chess.undoMove(captureQueenPromotionMove);
+    add(chess.draw(false));
   });
 });
