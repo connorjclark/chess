@@ -164,6 +164,42 @@ available moves for K: [
   "blackCastlingKingside": false
 }
 
+=== perform kingside castling (black)
+
+  abcdefgh
+8 ....k..r
+7 ........
+6 ........
+5 ........
+4 ........
+3 ........
+2 ........
+1 ........
+available moves for k: [
+  "e8e7",
+  "e8d8",
+  "e8f8",
+  "e8d7",
+  "e8f7",
+  "e8g8"
+]
+  abcdefgh
+8 .....rk.
+7 ........
+6 ........
+5 ........
+4 ........
+3 ........
+2 ........
+1 ........
+{
+  "enPassantSquare": null,
+  "whiteCastlingQueenside": false,
+  "whiteCastlingKingside": false,
+  "blackCastlingQueenside": false,
+  "blackCastlingKingside": false
+}
+
 === blocked from castling, king in check
 
   abcdefgh
@@ -217,6 +253,29 @@ available moves for K: [
   "e1g1"
 ]
 
+=== can't castle with enemy piece
+
+  abcdefgh
+8 r...k..r
+7 p.ppqpb.
+6 bn..pnp.
+5 ...PN...
+4 .p..P...
+3 P.N..Q..
+2 .PPBBP.P
+1 .R..K..n
+{
+  "enPassantSquare": null,
+  "whiteCastlingQueenside": false,
+  "whiteCastlingKingside": true,
+  "blackCastlingQueenside": true,
+  "blackCastlingKingside": true
+}
+available moves for K: [
+  "e1d1",
+  "e1f1"
+]
+
 +++++++++++++++++++
 checkmate
 +++++++++++++++++++
@@ -262,6 +321,11 @@ fen
 {
   "position_": "8/8/8/8/8/8/8/R3K2R w KQ - 0 1",
   "roundtrip": "8/8/8/8/8/8/8/R3K2R w KQ - 0 1",
+  "equal": true
+}
+{
+  "position_": "4k2r/8/8/8/8/8/8/8 b k - 0 1",
+  "roundtrip": "4k2r/8/8/8/8/8/8/8 b k - 0 1",
   "equal": true
 }
 

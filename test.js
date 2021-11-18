@@ -94,6 +94,7 @@ describe('Chess', () => {
       'r1bqk1nr/pppppppp/8/8/4n3/8/PPPPPbPP/RNBQKBNR w KQkq - 0 1',
       '8/8/8/4pP2/8/8/8/8 w - e6 0 1',
       '8/8/8/8/8/8/8/R3K2R w KQ - 0 1',
+      '4k2r/8/8/8/8/8/8/8 b k - 0 1',
     ];
     for (const position of positions) {
       chess.init(position);
@@ -156,7 +157,18 @@ describe('Chess', () => {
     chess.undoMove(queensideMove);
 
     section('perform kingside castling');
-    const kingsideMove = moves.find(move => chess.squareToString(move.to) === 'c1');
+    let kingsideMove = moves.find(move => chess.squareToString(move.to) === 'c1');
+    chess.makeMove(kingsideMove);
+    text += chess.draw(false);
+    add(chess.state);
+    chess.undoMove(kingsideMove);
+
+    section('perform kingside castling (black)');
+    chess.init('4k2r/8/8/8/8/8/8/8 b k - 0 1');
+    text += chess.draw(false);
+
+    moves = addAvailableMoves({ type: chess.PIECES.KING });
+    kingsideMove = moves.find(move => chess.squareToString(move.to) === 'g8');
     chess.makeMove(kingsideMove);
     text += chess.draw(false);
     add(chess.state);
@@ -180,6 +192,15 @@ describe('Chess', () => {
     moves = addAvailableMoves({ type: chess.PIECES.KING });
     assert(moves.find(move => chess.squareToString(move.to) === 'g1'));
     assert(!moves.find(move => chess.squareToString(move.to) === 'c1'));
+
+    section('can\'t castle with enemy piece');
+    chess.init('r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/P1N2Q2/1PPBBP1P/1R2K2n w Kkq - 0 1');
+    text += chess.draw(false);
+    add(chess.state);
+
+    moves = addAvailableMoves({ type: chess.PIECES.KING });
+    assert(!moves.find(move => chess.squareToString(move.to) === 'g1'));
+    assert(moves.length === 2);
   });
 
   it('promotion', () => {

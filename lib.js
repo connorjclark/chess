@@ -358,8 +358,12 @@ function generateMoves(forWhite) {
   function tryCastling(kingSquare) {
     // The king has not previously moved;
     // Your chosen rook has not previously moved;
-    const queenside = forWhite ? state.whiteCastlingQueenside : state.blackCastlingQueenside;
-    const kingside = forWhite ? state.whiteCastlingKingside : state.blackCastlingKingside;
+    const queenside =
+      (forWhite ? state.whiteCastlingQueenside : state.blackCastlingQueenside) &&
+      board[kingSquare.r][0]?.type === PIECES.ROOK && board[kingSquare.r][0]?.isWhite === forWhite;
+    const kingside =
+      (forWhite ? state.whiteCastlingKingside : state.blackCastlingKingside) &&
+      board[kingSquare.r][7]?.type === PIECES.ROOK && board[kingSquare.r][7]?.isWhite === forWhite;
     if (!queenside && !kingside) return;
 
     // The king is not currently in check;
