@@ -287,6 +287,7 @@ function generateMoves(forWhite) {
   const pawnDir = forWhite ? 1 : -1;
   const pawnStartingRank = forWhite ? 1 : 6;
   const pawnPromotionRank = forWhite ? 7 : 0;
+  const pawnEnPassantAttackRank = pawnStartingRank + pawnDir * 3;
 
   function isInBounds(loc) {
     if (loc.f < 0 || loc.f >= 8) return false;
@@ -440,7 +441,7 @@ function generateMoves(forWhite) {
 
         const enPassantFileDiff =
           state.enPassantSquare && Math.abs(state.enPassantSquare.f - file);
-        if (enPassantFileDiff === 1) {
+        if (rank == pawnEnPassantAttackRank && enPassantFileDiff === 1) {
           addMoveIfPawnCaptureEnPassant({
             from,
             capture: { r: rank, f: state.enPassantSquare.f },

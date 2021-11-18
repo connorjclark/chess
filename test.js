@@ -127,19 +127,29 @@ describe('Chess', () => {
     text += chess.draw(false);
     add(chess.state);
 
-    const moves = addAvailableMoves();
+    let moves = addAvailableMoves();
 
     section('perform en passant');
     const captureMove = moves.find(move => move.capture);
+    assert(captureMove);
     chess.makeMove(captureMove);
     text += chess.draw(false);
     chess.undoMove(captureMove);
 
     section('ignore en passant');
     const advanceMove = moves.find(move => !move.capture);
+    assert(advanceMove);
     chess.makeMove(advanceMove);
     text += chess.draw(false);
     add(chess.state);
+
+    section('check correct pawn');
+    chess.init('r3k2r/p2pqpb1/bn2pnp1/2pPN3/4P3/PPp2Q2/2PBBPpP/1R2K2R w Kkq c6 0 1');
+    text += chess.draw(false);
+    add(chess.state);
+    moves = addAvailableMoves({ type: chess.PIECES.PAWN });
+    assert(!moves.find(m => chess.moveToString(m) === 'b3c4'));
+    assert(moves.find(m => chess.moveToString(m) === 'd5c6'));
   });
 
   it('castling', () => {

@@ -55,6 +55,37 @@ available moves: [
   "blackCastlingKingside": false
 }
 
+=== check correct pawn
+
+  abcdefgh
+8 r...k..r
+7 p..pqpb.
+6 bn..pnp.
+5 ..pPN...
+4 ....P...
+3 PPp..Q..
+2 ..PBBPpP
+1 .R..K..R
+{
+  "enPassantSquare": {
+    "r": 5,
+    "f": 2
+  },
+  "whiteCastlingQueenside": false,
+  "whiteCastlingKingside": true,
+  "blackCastlingQueenside": true,
+  "blackCastlingKingside": true
+}
+available moves for P: [
+  "h2h3",
+  "h2h4",
+  "a3a4",
+  "b3b4",
+  "d5d6",
+  "d5e6",
+  "d5c6"
+]
+
 +++++++++++++++++++
 starting position
 +++++++++++++++++++
