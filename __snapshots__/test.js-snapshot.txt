@@ -10,7 +10,10 @@ en passant
 2 ........
 1 ........
 {
-  "pawnVulnerableToEnPassantFile": 4,
+  "enPassantSquare": {
+    "r": 5,
+    "f": 4
+  },
   "whiteCastlingQueenside": false,
   "whiteCastlingKingside": false,
   "blackCastlingQueenside": false,
@@ -45,7 +48,7 @@ available moves: [
 2 ........
 1 ........
 {
-  "pawnVulnerableToEnPassantFile": null,
+  "enPassantSquare": null,
   "whiteCastlingQueenside": false,
   "whiteCastlingKingside": false,
   "blackCastlingQueenside": false,
@@ -65,7 +68,7 @@ starting position
 2 PPPPPPPP
 1 RNBQKBNR
 {
-  "pawnVulnerableToEnPassantFile": null,
+  "enPassantSquare": null,
   "whiteCastlingQueenside": true,
   "whiteCastlingKingside": true,
   "blackCastlingQueenside": true,
@@ -107,7 +110,7 @@ castling
 2 ........
 1 R...K..R
 {
-  "pawnVulnerableToEnPassantFile": null,
+  "enPassantSquare": null,
   "whiteCastlingQueenside": true,
   "whiteCastlingKingside": true,
   "blackCastlingQueenside": false,
@@ -135,7 +138,7 @@ available moves for K: [
 2 ........
 1 R....RK.
 {
-  "pawnVulnerableToEnPassantFile": null,
+  "enPassantSquare": null,
   "whiteCastlingQueenside": false,
   "whiteCastlingKingside": false,
   "blackCastlingQueenside": false,
@@ -154,7 +157,7 @@ available moves for K: [
 2 ........
 1 ..KR...R
 {
-  "pawnVulnerableToEnPassantFile": null,
+  "enPassantSquare": null,
   "whiteCastlingQueenside": false,
   "whiteCastlingKingside": false,
   "blackCastlingQueenside": false,
@@ -173,7 +176,7 @@ available moves for K: [
 2 ........
 1 R...K..R
 {
-  "pawnVulnerableToEnPassantFile": null,
+  "enPassantSquare": null,
   "whiteCastlingQueenside": true,
   "whiteCastlingKingside": true,
   "blackCastlingQueenside": false,
@@ -201,7 +204,7 @@ available moves for K: [
 2 ........
 1 R...K..R
 {
-  "pawnVulnerableToEnPassantFile": null,
+  "enPassantSquare": null,
   "whiteCastlingQueenside": true,
   "whiteCastlingKingside": true,
   "blackCastlingQueenside": false,
@@ -227,7 +230,7 @@ checkmate
 2 PPPPPbPP
 1 RNBQKBNR
 {
-  "pawnVulnerableToEnPassantFile": null,
+  "enPassantSquare": null,
   "whiteCastlingQueenside": true,
   "whiteCastlingKingside": true,
   "blackCastlingQueenside": true,
@@ -253,8 +256,8 @@ fen
 }
 {
   "position_": "8/8/8/4pP2/8/8/8/8 w - e6 0 1",
-  "roundtrip": "8/8/8/4pP2/8/8/8/8 w - e1 0 1",
-  "equal": false
+  "roundtrip": "8/8/8/4pP2/8/8/8/8 w - e6 0 1",
+  "equal": true
 }
 {
   "position_": "8/8/8/8/8/8/8/R3K2R w KQ - 0 1",

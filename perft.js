@@ -61,8 +61,8 @@ function test() {
   // 1	20
   // 2	400
   // 3	8,902
-  // 4	197,281 --- good to here.
-  // 5	4,865,609 --- get ~4,865,425
+  // 4	197,281
+  // 5	4,865,609 --- good to here.
   // 6	119,060,324
   // 7	3,195,901,860
   // 8	84,998,978,956
@@ -129,12 +129,6 @@ function bisect(position, depth) {
     return true;
   }
 
-  if (JSON.stringify(Object.keys(actualPerftStats.byRootMove).sort()) !== JSON.stringify(possibleMoves.map(chess.moveToString).sort())) {
-    console.log('...');
-    console.log(Object.keys(actualPerftStats.byRootMove).sort());
-    throw new Error('?');
-  }
-
   if (expectedPerftNumber !== actualPerftNumber) {
     // First, check if both engines agree on the available moves.
     for (const move of possibleMoves) {
@@ -191,6 +185,11 @@ function bisect(position, depth) {
 
       throw new Error('could not find the difference');
     }
+  }
+
+  if (JSON.stringify(Object.keys(actualPerftStats.byRootMove).sort()) !== JSON.stringify(possibleMoves.map(chess.moveToString).sort())) {
+    console.log(Object.keys(actualPerftStats.byRootMove).sort());
+    throw new Error('?');
   }
 
   return expectedPerftNumber === actualPerftNumber;

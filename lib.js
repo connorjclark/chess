@@ -46,7 +46,7 @@ const ALL_DIRECTIONS = [
 ];
 
 const INITIAL_STATE = {
-  pawnVulnerableToEnPassantFile: null,
+  enPassantSquare: null,
   // true if still possible.
   whiteCastlingQueenside: true,
   whiteCastlingKingside: true,
@@ -98,8 +98,7 @@ function init(fen = STARTING_POSITION) {
   if (!castling.includes('k')) state.blackCastlingKingside = false;
 
   if (enPassant !== '-') {
-    const square = parseSquareString(enPassant);
-    state.pawnVulnerableToEnPassantFile = square.f;
+    state.enPassantSquare = parseSquareString(enPassant);
   }
 
   moveStack = [];
@@ -149,8 +148,7 @@ function encodeFEN() {
       state.blackCastlingKingside ? 'k' : '',
       state.blackCastlingQueenside ? 'q' : '',
     ].join('') || '-',
-    // TODO: the rank doesn't matter, but we should serialize it correctly regardless.
-    state.pawnVulnerableToEnPassantFile ? squareToString({ r: 0, f: state.pawnVulnerableToEnPassantFile }) : '-',
+    state.enPassantSquare ? squareToString(state.enPassantSquare) : '-',
     '0', // TODO
     '1', // TODO
   ].join(' ');
@@ -172,20 +170,28 @@ function makeMove(move) {
   const { from, to, capture, secondaryFrom, secondaryTo } = move;
   const fromPiece = board[from.r][from.f];
   if (!fromPiece) {
+    console.error(draw());
+    console.error(encodeFEN());
+    console.error(moveToString(move));
     throw new Error('invalid move');
   }
 
   const toPiece = board[to.r][to.f];
-  if (toPiece && toPiece.isWhite === fromPiece.isWhite) throw new Error('invalid move');
+  if (toPiece && toPiece.isWhite === fromPiece.isWhite) {
+    console.error(draw());
+    console.error(encodeFEN());
+    console.error(moveToString(move));
+    throw new Error('invalid move');
+  }
 
   let stateChange = move.stateChange;
 
   if (fromPiece.type === PIECES.PAWN && Math.abs(from.r - to.r) === 2) {
     stateChange = stateChange || {};
-    stateChange.pawnVulnerableToEnPassantFile = from.r;
-  } else if (state.pawnVulnerableToEnPassantFile) {
+    stateChange.enPassantSquare = { r: (from.r + to.r) / 2, f: from.f };
+  } else if (state.enPassantSquare) {
     stateChange = stateChange || {};
-    stateChange.pawnVulnerableToEnPassantFile = null;
+    stateChange.enPassantSquare = null;
   }
 
   if (fromPiece.type === PIECES.KING) {
@@ -297,11 +303,12 @@ function generateMoves(forWhite) {
   function addMoveIfPawnCaptureEnPassant({ from, capture }) {
     if (!isInBounds(capture)) return;
 
-    const to = { r: from.r + pawnDir, f: state.pawnVulnerableToEnPassantFile };
+    const to = { r: from.r + pawnDir, f: state.enPassantSquare.f };
 
     const piece = board[capture.r][capture.f];
     if (!piece) return;
     if (piece.isWhite === forWhite) return;
+    if (piece.type !== PIECES.PAWN) return;
 
     moves.push({ from, to, capture });
   }
@@ -409,15 +416,11 @@ function generateMoves(forWhite) {
         addMoveIfPawnCapture({ from, to: { r: rank + pawnDir, f: file + 1 } });
 
         const enPassantFileDiff =
-          state.pawnVulnerableToEnPassantFile !== null && Math.abs(state.pawnVulnerableToEnPassantFile - file);
+          state.enPassantSquare && Math.abs(state.enPassantSquare.f - file);
         if (enPassantFileDiff === 1) {
           addMoveIfPawnCaptureEnPassant({
             from,
-            capture: { r: rank, f: file - 1 },
-          });
-          addMoveIfPawnCaptureEnPassant({
-            from,
-            capture: { r: rank, f: file + 1 },
+            capture: { r: rank, f: state.enPassantSquare.f },
           });
         }
       } else if (piece.type === PIECES.KING) {
@@ -527,7 +530,7 @@ function squareToString(square) {
 }
 
 function moveToString(move) {
-  return `${squareToString(move.from)} -> ${squareToString(move.to)}`;
+  return `${squareToString(move.from)}${squareToString(move.to)}`;
 }
 
 function pieceToStringSingleChar(piece) {

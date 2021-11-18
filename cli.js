@@ -48,6 +48,32 @@ function main() {
     } else {
       perft.test();
     }
+  } else if (command === 'perft-bisect-utility') {
+    // For usage by perftree.
+
+    chess.init(args.position);
+    const moves = typeof args.moves === 'string' ? args.moves : '';
+    for (const moveStr of moves.trim().split(' ')) {
+      if (!moveStr) continue;
+
+      const move = {
+        from: chess.parseSquareString(moveStr.substr(0, 2)),
+        to: chess.parseSquareString(moveStr.substr(2, 2)),
+        // TODO promotion
+      };
+      chess.makeMove(move);
+      chess.toggleTurn();
+    }
+    const fen = chess.encodeFEN();
+    const counts = perft.countAllMoves(args.depth);
+
+    for (const [rootMove, rootMoveCounts] of Object.entries(counts.byRootMove)) {
+      console.log(rootMove, rootMoveCounts.total);
+    }
+
+    console.log();
+    console.log(counts.total);
+    console.error(fen);
   }
 }
 
