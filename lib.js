@@ -98,7 +98,7 @@ function init(fen = STARTING_POSITION) {
   if (!castling.includes('k')) state.blackCastlingKingside = false;
 
   if (enPassant !== '-') {
-    const square = { r: Number(enPassant[1]) - 1, f: enPassant[0].charCodeAt(0) - 'a'.charCodeAt(0) };
+    const square = parseSquareString(enPassant);
     state.pawnVulnerableToEnPassantFile = square.f;
   }
 
@@ -112,6 +112,55 @@ function init(fen = STARTING_POSITION) {
   squaresUnderAttackByBlack = [];
   for (const move of generateMoves(false)) {
     squaresUnderAttackByBlack.push(move.to);
+  }
+}
+
+function encodeFEN() {
+  let pieces = '';
+  let blank = 0;
+  for (let rank = 0; rank < 8; rank++) {
+    for (let file = 0; file < 8; file++) {
+      const piece = board[7 - rank][file];
+
+      if (piece) {
+        if (blank) {
+          pieces += blank;
+        }
+        pieces += pieceToStringSingleChar(piece);
+        blank = 0;
+      } else {
+        blank += 1;
+      }
+    }
+
+    if (blank) {
+      pieces += blank;
+      blank = 0;
+    }
+    if (rank !== 7) pieces += '/';
+  }
+
+  return [
+    pieces,
+    isWhiteTurn ? 'w' : 'b',
+    [
+      state.whiteCastlingKingside ? 'K' : '',
+      state.whiteCastlingQueenside ? 'Q' : '',
+      state.blackCastlingKingside ? 'k' : '',
+      state.blackCastlingQueenside ? 'q' : '',
+    ].join('') || '-',
+    // TODO: the rank doesn't matter, but we should serialize it correctly regardless.
+    state.pawnVulnerableToEnPassantFile ? squareToString({ r: 0, f: state.pawnVulnerableToEnPassantFile }) : '-',
+    '0', // TODO
+    '1', // TODO
+  ].join(' ');
+}
+
+// b2 -> {r, f}
+function parseSquareString(text) {
+  return {
+    r: Number(text[1]) - 1,
+    f: text[0].charCodeAt(0) - 'a'.charCodeAt(0),
   }
 }
 
@@ -477,6 +526,10 @@ function squareToString(square) {
   return `${file}${square.r + 1}`;
 }
 
+function moveToString(move) {
+  return `${squareToString(move.from)} -> ${squareToString(move.to)}`;
+}
+
 function pieceToStringSingleChar(piece) {
   const char = SHORTHAND_BY_PIECE[piece.type];
   if (piece.isWhite) return char.toUpperCase();
@@ -486,7 +539,9 @@ function pieceToStringSingleChar(piece) {
 function draw(enableFormatting = true) {
   let str = '';
   const underline = enableFormatting ? '\x1b[4m' : '';
+  const bg = enableFormatting ? '\x1b[40;47;30m' : '';
   const reset = enableFormatting ? '\x1b[0m' : '';
+  const lastMove = moveStack[moveStack.length - 1]?.move;
 
   str += `  ${underline}abcdefgh${reset}\n`;
 
@@ -497,13 +552,18 @@ function draw(enableFormatting = true) {
         continue;
       }
 
+      const matches = lastMove &&
+        ((lastMove.from.r === rank && lastMove.from.f === file) || (lastMove.to.r === rank && lastMove.to.f === file))
+      if (matches) str += bg;
+
       const piece = board[rank][file];
       if (!piece) {
         str += '.';
-        continue;
+      } else {
+        str += pieceToStringSingleChar(piece);
       }
 
-      str += pieceToStringSingleChar(piece);
+      if (matches) str += reset;
     }
 
     str += '\n';
@@ -517,6 +577,7 @@ function toggleTurn() {
 }
 
 export {
+  STARTING_POSITION,
   PIECES,
   PIECES_BY_SHORTHAND,
   SHORTHAND_BY_PIECE,
@@ -526,10 +587,13 @@ export {
   undoMove,
   generateLegalMoves,
   squareToString,
+  moveToString,
+  parseSquareString,
   pieceToStringSingleChar,
   isKingInCheck,
   state,
   board,
   isWhiteTurn,
   toggleTurn,
+  encodeFEN,
 };

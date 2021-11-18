@@ -90,6 +90,24 @@ after(() => {
 });
 
 describe('Chess', () => {
+  it('fen', () => {
+    const positions = [
+      chess.STARTING_POSITION,
+      'r1bqk1nr/pppppppp/8/8/4n3/8/PPPPPbPP/RNBQKBNR w KQkq - 0 1',
+      '8/8/8/4pP2/8/8/8/8 w - e6 0 1',
+      '8/8/8/8/8/8/8/R3K2R w KQ - 0 1',
+    ];
+    for (const position of positions) {
+      chess.init(position);
+      const fen = chess.encodeFEN();
+      add({
+        position_: position,
+        roundtrip: fen,
+        equal: fen === position
+      });
+    }
+  });
+
   it('starting position', () => {
     chess.init();
     text += chess.draw(false);
@@ -166,68 +184,3 @@ describe('Chess', () => {
     assert(!moves.find(move => chess.squareToString(move.to) === 'c1'));
   });
 });
-
-/**
- * @param {number} depth number of moves (1st by white, 2nd by black...)
- */
-function countAllMoves(depth) {
-  const counts = { total: 0, captures: 0, checks: 0, checkmates: 0 };
-
-  function impl(depth) {
-    if (depth === 0) {
-      counts.total += 1;
-      return;
-    }
-
-    const moves = chess.generateLegalMoves();
-    if (moves.length === 0 && chess.isKingInCheck(chess.isWhiteTurn)) {
-      counts.checkmates += 1; // TODO doesnt work ?
-    }
-    for (const move of moves) {
-      if (chess.board[move.to.r][move.to.f]) {
-        counts.captures += 1;
-      }
-
-      chess.makeMove(move);
-
-      if (chess.isKingInCheck(!chess.isWhiteTurn)) {
-        counts.checks += 1;
-      }
-
-      chess.toggleTurn();
-      impl(depth - 1);
-      chess.undoMove(move);
-      chess.toggleTurn();
-    }
-  }
-
-  impl(depth);
-  return counts;
-}
-
-// https://www.chessprogramming.org/Perft_Results
-function test() {
-  for (let i = 0; i <= 5; i++) {
-    chess.init();
-    const counts = countAllMoves(i);
-    console.log();
-
-    console.log(`depth: ${i} ${JSON.stringify(counts, null, 2)}`);
-  }
-
-  // 1	20
-  // 2	400
-  // 3	8,902
-  // 4	197,281 --- good to here.
-  // 5	4,865,609 --- get ~4,865,425
-  // 6	119,060,324
-  // 7	3,195,901,860
-  // 8	84,998,978,956
-  // 9	2,439,530,234,167
-  // 10	69,352,859,712,417
-  // 11	2,097,651,003,696,806
-  // 12	62,854,969,236,701,747
-  // 13	1,981,066,775,000,396,239
-}
-
-// test();

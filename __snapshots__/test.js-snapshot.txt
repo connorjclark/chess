@@ -237,3 +237,27 @@ available moves: []
 {
   "inCheck": true
 }
+
++++++++++++++++++++
+fen
++++++++++++++++++++
+{
+  "position_": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "roundtrip": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+  "equal": true
+}
+{
+  "position_": "r1bqk1nr/pppppppp/8/8/4n3/8/PPPPPbPP/RNBQKBNR w KQkq - 0 1",
+  "roundtrip": "r1bqk1nr/pppppppp/8/8/4n3/8/PPPPPbPP/RNBQKBNR w KQkq - 0 1",
+  "equal": true
+}
+{
+  "position_": "8/8/8/4pP2/8/8/8/8 w - e6 0 1",
+  "roundtrip": "8/8/8/4pP2/8/8/8/8 w - e1 0 1",
+  "equal": false
+}
+{
+  "position_": "8/8/8/8/8/8/8/R3K2R w KQ - 0 1",
+  "roundtrip": "8/8/8/8/8/8/8/R3K2R w KQ - 0 1",
+  "equal": true
+}
