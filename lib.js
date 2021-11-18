@@ -340,30 +340,32 @@ function generateMoves(forWhite) {
   }
 
   function tryCastling(kingSquare) {
+    // The king has not previously moved;
+    // Your chosen rook has not previously moved;
     const queenside = forWhite ? state.whiteCastlingQueenside : state.blackCastlingQueenside;
     const kingside = forWhite ? state.whiteCastlingKingside : state.blackCastlingKingside;
     if (!queenside && !kingside) return;
 
-    // TODO castling
-    // The king has not previously moved;
-    // Your chosen rook has not previously moved;
-    // There must be no pieces between the king and the chosen rook;
     // The king is not currently in check;
-    // Your king must not pass through a square that is under attack by enemy pieces;
-    // The king must not end up in check.
-
     if (isUnderAttack(kingSquare, !forWhite)) return;
 
     function trySide(castlingSquare) {
       const dir = kingSquare.f - castlingSquare.f > 0 ? -1 : 1;
+      const to = { f: kingSquare.f + dir * 2, r: kingSquare.r };
+
+      // There must be no pieces between the king and the chosen rook;
       for (let i = kingSquare.f + dir; i >= 1 && i < 7; i += dir) {
         if (board[kingSquare.r][i]) return;
       }
-      for (let i = kingSquare.f + dir; i >= 0 && i < 8; i += dir) {
+
+      // Your king must not pass through a square that is under attack by enemy pieces;
+      for (let i = kingSquare.f + dir; i !== to.f; i += dir) {
         if (isUnderAttack({ f: i, r: kingSquare.r }, !forWhite)) return;
       }
 
-      // TODO: not needed?
+      // The king must not end up in check.
+      if (isUnderAttack(to, !forWhite)) return;
+
       const stateChange = forWhite ?
         { whiteCastlingQueenside: false, whiteCastlingKingside: false } :
         { blackCastlingQueenside: false, blackCastlingKingside: false };
