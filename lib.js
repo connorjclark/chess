@@ -119,19 +119,8 @@ function init(fen = STARTING_POSITION) {
   }
 
   moveStack = [];
-  determineSquaresUnderAttack();
-}
-
-function determineSquaresUnderAttack() {
   squaresUnderAttackByWhite = [];
-  for (const move of generateMoves(true, { determineAttackingOnly: true })) {
-    squaresUnderAttackByWhite.push(move.to);
-  }
-
   squaresUnderAttackByBlack = [];
-  for (const move of generateMoves(false, { determineAttackingOnly: true })) {
-    squaresUnderAttackByBlack.push(move.to);
-  }
 }
 
 function encodeFEN() {
@@ -266,7 +255,9 @@ function makeMove(move) {
   if (capture) board[capture.r][capture.f] = null;
   if (stateChange) state = { ...state, ...stateChange };
 
-  determineSquaresUnderAttack();
+  squaresUnderAttackByWhite = [];
+  squaresUnderAttackByBlack = [];
+  toggleTurn();
 }
 
 function undoMove(move) {
@@ -284,10 +275,17 @@ function undoMove(move) {
   squaresUnderAttackByWhite = moveState.squaresUnderAttackByWhite;
   squaresUnderAttackByBlack = moveState.squaresUnderAttackByBlack;
   state = moveState.state;
+  toggleTurn();
 }
 
+const seen = new Set();
 function isUnderAttack(square, byWhite) {
   const underAttack = byWhite ? squaresUnderAttackByWhite : squaresUnderAttackByBlack;
+  if (!seen.has(underAttack)) {
+    for (const move of generateMoves(byWhite, { determineAttackingOnly: true })) {
+      underAttack.push(move.to);
+    }
+  }
   for (const { r, f } of underAttack) {
     if (square.r === r && square.f === f) return true;
   }
@@ -372,6 +370,8 @@ function generateMoves(forWhite, opts = {}) {
   }
 
   function tryCastling(kingSquare) {
+    if (opts.determineAttackingOnly) return;
+
     // The king has not previously moved;
     // Your chosen rook has not previously moved;
     const queenside =
@@ -539,7 +539,7 @@ function generateLegalMoves(sortByEvaluator = false) {
       // Can't make a move that would result in a check.
       // AKA can't move absolutely pinned pieces.
       makeMove(move);
-      const putsKingInCheck = isKingInCheck(isWhiteTurn);
+      const putsKingInCheck = isKingInCheck(!isWhiteTurn);
       if (putsKingInCheck) isLegal = false;
       if (sortByEvaluator && !putsKingInCheck) {
         moveScores.set(move, evaluatePosition());
@@ -637,6 +637,5 @@ export {
   isKingInCheck,
   state,
   isWhiteTurn,
-  toggleTurn,
   encodeFEN,
 };

@@ -33,15 +33,13 @@ function countAllMoves(depth) {
 
       chess.makeMove(move);
 
-      if (chess.isKingInCheck(!chess.isWhiteTurn)) {
+      if (chess.isKingInCheck(chess.isWhiteTurn)) {
         counts.checks += 1;
         counts.byRootMove[rootMoveKey].checks += 1;
       }
 
-      chess.toggleTurn();
       impl(currentDepth - 1, rootMoveKey);
       chess.undoMove(move);
-      chess.toggleTurn();
     }
   }
 
@@ -130,12 +128,10 @@ function bisect(position, depth) {
     for (const move of possibleMoves) {
       console.log('try ' + chess.moveToString(move));
       chess.makeMove(move);
-      chess.toggleTurn();
       const newPosition = chess.encodeFEN();
       const expected = getExpectedPerfNumber(newPosition, depth - 1);
       const actual = actualPerftStats.byRootMove[chess.moveToString(move)].total;
       chess.undoMove(move);
-      chess.toggleTurn();
 
       if (expected !== actual) {
         console.log({ move: chess.moveToString(move), expected, actual });
@@ -147,7 +143,6 @@ function bisect(position, depth) {
     if (badRootMove) {
       // Recurse.
       chess.makeMove(badRootMove);
-      chess.toggleTurn();
       bisect(chess.encodeFEN(), depth - 1);
     } else {
       // Could not find the difference by just looking at total move counts,
@@ -155,7 +150,6 @@ function bisect(position, depth) {
       for (const move of possibleMoves) {
         chess.init(position);
         chess.makeMove(move);
-        chess.toggleTurn();
         bisect(chess.encodeFEN(), depth - 1);
         // chess state is now all mutated, so each iteration calls init.
       }

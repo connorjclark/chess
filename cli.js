@@ -35,7 +35,6 @@ function main() {
       const nextMove = moves[0];
       chess.makeMove(nextMove);
       console.log(chess.draw());
-      chess.toggleTurn();
     }, 300);
   } else if (command === 'perft') {
     const depth = args.depth !== undefined ? Number(args.depth) : 4;
@@ -60,7 +59,6 @@ function main() {
       };
       if (moveStr[4]) move.promotion = chess.PIECES_BY_SHORTHAND[moveStr[4]]
       chess.makeMove(move);
-      chess.toggleTurn();
     }
     const fen = chess.encodeFEN();
     const counts = perft.countAllMoves(args.depth);

@@ -43,7 +43,7 @@ function snapshot(text, name) {
   console.log(expectedSnapshots[name]);
   console.log('----------- but got: ');
   console.log(text);
-  throw new Error('unexpect snapshot');
+  throw new Error('unexpected snapshot');
 }
 
 let text = '';

@@ -12,7 +12,7 @@ function perftTest(fen, depth, expected) {
     if (actual !== expected) {
       throw new Error(`${name}, but got ${actual}`);
     }
-  }).timeout(180_000);
+  }).timeout(50_000);
 }
 
 perftTest(chess.STARTING_POSITION, 5, 4_865_609);
