@@ -102,14 +102,17 @@ function init(fen = STARTING_POSITION) {
   }
 
   moveStack = [];
+  determineSquaresUnderAttack();
+}
 
+function determineSquaresUnderAttack() {
   squaresUnderAttackByWhite = [];
-  for (const move of generateMoves(true)) {
+  for (const move of generateMoves(true, { determineAttackingOnly: true })) {
     squaresUnderAttackByWhite.push(move.to);
   }
 
   squaresUnderAttackByBlack = [];
-  for (const move of generateMoves(false)) {
+  for (const move of generateMoves(false, { determineAttackingOnly: true })) {
     squaresUnderAttackByBlack.push(move.to);
   }
 }
@@ -222,8 +225,6 @@ function makeMove(move) {
     }
   }
 
-  squaresUnderAttackByWhite = [];
-  squaresUnderAttackByBlack = [];
   moveStack.push({
     move,
     from: board[from.r][from.f],
@@ -248,13 +249,7 @@ function makeMove(move) {
   if (capture) board[capture.r][capture.f] = null;
   if (stateChange) state = { ...state, ...stateChange };
 
-  for (const move of generateMoves(true)) {
-    squaresUnderAttackByWhite.push(move.to);
-  }
-
-  for (const move of generateMoves(false)) {
-    squaresUnderAttackByBlack.push(move.to);
-  }
+  determineSquaresUnderAttack();
 }
 
 function undoMove(move) {
@@ -282,7 +277,7 @@ function isUnderAttack(square, byWhite) {
   return false;
 }
 
-function generateMoves(forWhite) {
+function generateMoves(forWhite, opts = {}) {
   const moves = [];
   const pawnDir = forWhite ? 1 : -1;
   const pawnStartingRank = forWhite ? 1 : 6;
@@ -298,9 +293,12 @@ function generateMoves(forWhite) {
   function addMoveIfPawnCapture({ from, to }) {
     if (!isInBounds(to)) return;
 
+    const requireCapture = !opts.determineAttackingOnly;
     const piece = board[to.r][to.f];
-    if (!piece) return;
-    if (piece.isWhite === forWhite) return;
+    if (requireCapture) {
+      if (!piece) return;
+      if (piece.isWhite === forWhite) return;
+    }
 
     if (to.r === 0 || to.r === 7) {
       for (let pieceType of Object.values(PIECES)) {
@@ -526,14 +524,24 @@ function generateLegalMoves(sortByEvaluator = false) {
   const moveScores = new Map();
 
   const legalMoves = generateMoves(isWhiteTurn).filter((move) => {
-    makeMove(move);
-    const putsKingInCheck = isKingInCheck(isWhiteTurn);
-    if (sortByEvaluator && !putsKingInCheck) {
-      moveScores.set(move, evaluatePosition());
-    }
-    undoMove(move);
+    let isLegal = true;
 
-    return !putsKingInCheck;
+    // King can't move to a square that is under attack.
+    if (board[move.from.r][move.from.f]?.type === PIECES.KING && isUnderAttack(move.to, !isWhiteTurn)) {
+      isLegal = false;
+    } else if (isLegal) {
+      // Can't make a move that would result in a check.
+      // AKA can't move absolutely pinned pieces.
+      makeMove(move);
+      const putsKingInCheck = isKingInCheck(isWhiteTurn);
+      if (putsKingInCheck) isLegal = false;
+      if (sortByEvaluator && !putsKingInCheck) {
+        moveScores.set(move, evaluatePosition());
+      }
+      undoMove(move);
+    }
+
+    return isLegal;
   });
 
   if (sortByEvaluator) {
@@ -613,6 +621,7 @@ export {
   draw,
   makeMove,
   undoMove,
+  generateMoves,
   generateLegalMoves,
   squareToString,
   moveToString,

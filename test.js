@@ -114,6 +114,14 @@ describe('Chess', () => {
     addAvailableMoves();
   });
 
+  it('don\'t allow king to be put in check', () => {
+    chess.init('8/8/8/8/8/3r4/4p3/4K3 w - - 0 1');
+    text += chess.draw(false);
+    add(chess.state);
+    const moves = addAvailableMoves();
+    assert(moves.length === 2);
+  });
+
   it('checkmate', () => {
     chess.init('r1bqk1nr/pppppppp/8/8/4n3/8/PPPPPbPP/RNBQKBNR w KQkq - 0 1');
     text += chess.draw(false);
