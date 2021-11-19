@@ -475,3 +475,30 @@ available moves: [
   "e1e2",
   "e1f2"
 ]
+  abcdefgh
+8 ........
+7 .....p..
+6 ........
+5 ..k...P.
+4 p...K...
+3 ........
+2 .P......
+1 ........
+{
+  "enPassantSquare": null,
+  "whiteCastlingQueenside": false,
+  "whiteCastlingKingside": false,
+  "blackCastlingQueenside": false,
+  "blackCastlingKingside": false
+}
+available moves: [
+  "a4a3",
+  "c5c4",
+  "c5c6",
+  "c5b5",
+  "c5b4",
+  "c5b6",
+  "c5d6",
+  "f7f6",
+  "f7f5"
+]

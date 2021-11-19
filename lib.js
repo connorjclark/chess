@@ -408,30 +408,32 @@ function generateMoves(forWhite, opts = {}) {
 
       const from = { r: rank, f: file };
       if (piece.type === PIECES.PAWN) {
-        if (!opts.determineAttackingOnly && isInBounds({ r: rank + pawnDir, f: file }) && !board[rank + pawnDir][file]) {
-          if (rank + pawnDir === pawnPromotionRank) {
-            for (let pieceType of Object.values(PIECES)) {
-              if (pieceType === PIECES.PAWN || pieceType === PIECES.KING) continue;
-
+        if (!opts.determineAttackingOnly) {
+          if (isInBounds({ r: rank + pawnDir, f: file }) && !board[rank + pawnDir][file]) {
+            if (rank + pawnDir === pawnPromotionRank) {
+              for (let pieceType of Object.values(PIECES)) {
+                if (pieceType === PIECES.PAWN || pieceType === PIECES.KING) continue;
+  
+                moves.push({
+                  from,
+                  to: { r: rank + pawnDir, f: file },
+                  promotion: pieceType,
+                });
+              }
+            } else {
               moves.push({
                 from,
                 to: { r: rank + pawnDir, f: file },
-                promotion: pieceType,
               });
             }
-          } else {
+          }
+          
+          if (rank === pawnStartingRank && isInBounds({ r: rank + pawnDir * 2, f: file }) && !board[rank + pawnDir][file] && !board[rank + pawnDir * 2][file]) {
             moves.push({
               from,
-              to: { r: rank + pawnDir, f: file },
+              to: { r: rank + pawnDir * 2, f: file },
             });
           }
-        }
-
-        if (rank === pawnStartingRank && isInBounds({ r: rank + pawnDir * 2, f: file }) && !board[rank + pawnDir][file] && !board[rank + pawnDir * 2][file]) {
-          moves.push({
-            from,
-            to: { r: rank + pawnDir * 2, f: file },
-          });
         }
 
         addMoveIfPawnCapture({ from, to: { r: rank + pawnDir, f: file - 1 } });

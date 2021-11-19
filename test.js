@@ -118,8 +118,14 @@ describe('Chess', () => {
     chess.init('8/8/8/8/8/3r4/4p3/4K3 w - - 0 1');
     text += chess.draw(false);
     add(chess.state);
-    const moves = addAvailableMoves();
+    let moves = addAvailableMoves();
     assert(moves.length === 2);
+
+    chess.init('8/5p2/8/2k3P1/p3K3/8/1P6/8 b - - 0 1');
+    text += chess.draw(false);
+    add(chess.state);
+    moves = addAvailableMoves();
+    assert(moves.length === 9);
   });
 
   it('checkmate', () => {
