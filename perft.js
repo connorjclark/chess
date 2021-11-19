@@ -26,7 +26,7 @@ function countAllMoves(depth) {
       const rootMoveKey = rootMoveKey_ || chess.moveToString(move);
       counts.byRootMove[rootMoveKey] = counts.byRootMove[rootMoveKey] || { ...zeroCounts };
 
-      if (chess.board[move.to.r][move.to.f] || move.capture) {
+      if (chess.get(move.to) || move.capture) {
         counts.captures += 1;
         counts.byRootMove[rootMoveKey].captures += 1;
       }

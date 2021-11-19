@@ -59,6 +59,23 @@ let state = { ...INITIAL_STATE };
 
 let isWhiteTurn = true;
 
+function get(square) {
+  return board[square.r][square.f];
+}
+
+function findPiece(type, forWhite) {
+  for (let rank = 0; rank < 8; rank++) {
+    for (let file = 0; file < 8; file++) {
+      const piece = board[rank][file];
+      if (!piece) continue;
+
+      if (piece.type === type && piece.isWhite === forWhite) {
+        return { r: rank, f: file };
+      }
+    }
+  }
+}
+
 /**
  * @param {string} fen
  */
@@ -171,7 +188,7 @@ let squaresUnderAttackByBlack = [];
 
 function makeMove(move) {
   const { from, to, capture, secondaryFrom, secondaryTo, promotion } = move;
-  const fromPiece = board[from.r][from.f];
+  const fromPiece = get(from);
   if (!fromPiece) {
     console.error(draw());
     console.error(encodeFEN());
@@ -179,7 +196,7 @@ function makeMove(move) {
     throw new Error('invalid move');
   }
 
-  const toPiece = board[to.r][to.f];
+  const toPiece = get(to);
   if (toPiece && toPiece.isWhite === fromPiece.isWhite) {
     console.error(draw());
     console.error(encodeFEN());
@@ -227,11 +244,11 @@ function makeMove(move) {
 
   moveStack.push({
     move,
-    from: board[from.r][from.f],
-    to: board[to.r][to.f],
-    secondaryFrom: secondaryFrom ? board[secondaryFrom.r][secondaryFrom.f] : null,
-    secondaryTo: secondaryTo ? board[secondaryTo.r][secondaryTo.f] : null,
-    captured: capture ? board[capture.r][capture.f] : null,
+    from: get(from),
+    to: get(to),
+    secondaryFrom: secondaryFrom ? get(secondaryFrom) : null,
+    secondaryTo: secondaryTo ? get(secondaryTo) : null,
+    captured: capture ? get(capture) : null,
     squaresUnderAttackByWhite,
     squaresUnderAttackByBlack,
     state,
@@ -243,7 +260,7 @@ function makeMove(move) {
   }
   board[from.r][from.f] = null;
   if (secondaryFrom && secondaryTo) {
-    board[secondaryTo.r][secondaryTo.f] = board[secondaryFrom.r][secondaryFrom.f];
+    board[secondaryTo.r][secondaryTo.f] = get(secondaryFrom);
     board[secondaryFrom.r][secondaryFrom.f] = null;
   }
   if (capture) board[capture.r][capture.f] = null;
@@ -294,7 +311,7 @@ function generateMoves(forWhite, opts = {}) {
     if (!isInBounds(to)) return;
 
     const requireCapture = !opts.determineAttackingOnly;
-    const piece = board[to.r][to.f];
+    const piece = get(to);
     if (requireCapture) {
       if (!piece) return;
       if (piece.isWhite === forWhite) return;
@@ -320,7 +337,7 @@ function generateMoves(forWhite, opts = {}) {
 
     const to = { r: from.r + pawnDir, f: state.enPassantSquare.f };
 
-    const piece = board[capture.r][capture.f];
+    const piece = get(capture);
     if (!piece) return;
     if (piece.isWhite === forWhite) return;
     if (piece.type !== PIECES.PAWN) return;
@@ -339,7 +356,7 @@ function generateMoves(forWhite, opts = {}) {
         const to = { r: from.r + dir.r * i, f: from.f + dir.f * i };
         if (!isInBounds(to)) break;
 
-        const piece = board[to.r][to.f];
+        const piece = get(to);
 
         if (!piece) {
           moves.push({ from, to });
@@ -359,10 +376,10 @@ function generateMoves(forWhite, opts = {}) {
     // Your chosen rook has not previously moved;
     const queenside =
       (forWhite ? state.whiteCastlingQueenside : state.blackCastlingQueenside) &&
-      board[kingSquare.r][0]?.type === PIECES.ROOK && board[kingSquare.r][0]?.isWhite === forWhite;
+      get({ r: kingSquare.r, f: 0 })?.type === PIECES.ROOK && get({ r: kingSquare.r, f: 0 })?.isWhite === forWhite;
     const kingside =
       (forWhite ? state.whiteCastlingKingside : state.blackCastlingKingside) &&
-      board[kingSquare.r][7]?.type === PIECES.ROOK && board[kingSquare.r][7]?.isWhite === forWhite;
+      get({ r: kingSquare.r, f: 7 })?.type === PIECES.ROOK && get({ r: kingSquare.r, f: 7 })?.isWhite === forWhite;
     if (!queenside && !kingside) return;
 
     // The king is not currently in check;
@@ -403,7 +420,7 @@ function generateMoves(forWhite, opts = {}) {
 
   for (let rank = 0; rank < 8; rank++) {
     for (let file = 0; file < 8; file++) {
-      const piece = board[rank][file];
+      const piece = get({ r: rank, f: file });
       if (!piece || piece.isWhite !== forWhite) continue;
 
       const from = { r: rank, f: file };
@@ -413,7 +430,7 @@ function generateMoves(forWhite, opts = {}) {
             if (rank + pawnDir === pawnPromotionRank) {
               for (let pieceType of Object.values(PIECES)) {
                 if (pieceType === PIECES.PAWN || pieceType === PIECES.KING) continue;
-  
+
                 moves.push({
                   from,
                   to: { r: rank + pawnDir, f: file },
@@ -427,8 +444,8 @@ function generateMoves(forWhite, opts = {}) {
               });
             }
           }
-          
-          if (rank === pawnStartingRank && isInBounds({ r: rank + pawnDir * 2, f: file }) && !board[rank + pawnDir][file] && !board[rank + pawnDir * 2][file]) {
+
+          if (rank === pawnStartingRank && isInBounds({ r: rank + pawnDir * 2, f: file }) && !get({ r: rank + pawnDir, f: file }) && !get({ r: rank + pawnDir * 2, f: file })) {
             moves.push({
               from,
               to: { r: rank + pawnDir * 2, f: file },
@@ -504,19 +521,6 @@ function evaluatePosition() {
   return whiteScore - blackScore;
 }
 
-function findPiece(type, forWhite) {
-  for (let rank = 0; rank < 8; rank++) {
-    for (let file = 0; file < 8; file++) {
-      const piece = board[rank][file];
-      if (!piece) continue;
-
-      if (piece.type === type && piece.isWhite === forWhite) {
-        return { r: rank, f: file };
-      }
-    }
-  }
-}
-
 function isKingInCheck(forWhite) {
   const kingSquare = findPiece(PIECES.KING, forWhite);
   return kingSquare && isUnderAttack(kingSquare, !forWhite);
@@ -529,7 +533,7 @@ function generateLegalMoves(sortByEvaluator = false) {
     let isLegal = true;
 
     // King can't move to a square that is under attack.
-    if (board[move.from.r][move.from.f]?.type === PIECES.KING && isUnderAttack(move.to, !isWhiteTurn)) {
+    if (get(move.from)?.type === PIECES.KING && isUnderAttack(move.to, !isWhiteTurn)) {
       isLegal = false;
     } else if (isLegal) {
       // Can't make a move that would result in a check.
@@ -621,6 +625,7 @@ export {
   SHORTHAND_BY_PIECE,
   init,
   draw,
+  get,
   makeMove,
   undoMove,
   generateMoves,
@@ -631,7 +636,6 @@ export {
   pieceToStringSingleChar,
   isKingInCheck,
   state,
-  board,
   isWhiteTurn,
   toggleTurn,
   encodeFEN,

@@ -66,7 +66,7 @@ function addAvailableMoves(pieceFilter) {
   let moves = chess.generateLegalMoves();
   if (pieceFilter) {
     moves = moves.filter(move => {
-      return chess.board[move.from.r][move.from.f].type === pieceFilter.type;
+      return chess.get(move.from).type === pieceFilter.type;
     });
   }
 
