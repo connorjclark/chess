@@ -408,7 +408,7 @@ function generateMoves(forWhite, opts = {}) {
 
       const from = { r: rank, f: file };
       if (piece.type === PIECES.PAWN) {
-        if (isInBounds({ r: rank + pawnDir, f: file }) && !board[rank + pawnDir][file]) {
+        if (!opts.determineAttackingOnly && isInBounds({ r: rank + pawnDir, f: file }) && !board[rank + pawnDir][file]) {
           if (rank + pawnDir === pawnPromotionRank) {
             for (let pieceType of Object.values(PIECES)) {
               if (pieceType === PIECES.PAWN || pieceType === PIECES.KING) continue;
