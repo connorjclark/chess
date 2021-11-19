@@ -49,30 +49,6 @@ function countAllMoves(depth) {
   return counts;
 }
 
-// https://www.chessprogramming.org/Perft_Results
-// https://sites.google.com/site/numptychess/perft
-function test() {
-  for (let i = 0; i <= 5; i++) {
-    chess.init();
-    const counts = countAllMoves(i);
-    console.log(`depth: ${i} ${JSON.stringify({ ...counts, byRootMove: undefined }, null, 2)}`);
-  }
-
-  // 1	20
-  // 2	400
-  // 3	8,902
-  // 4	197,281
-  // 5	4,865,609 --- good to here.
-  // 6	119,060,324
-  // 7	3,195,901,860
-  // 8	84,998,978,956
-  // 9	2,439,530,234,167
-  // 10	69,352,859,712,417
-  // 11	2,097,651,003,696,806
-  // 12	62,854,969,236,701,747
-  // 13	1,981,066,775,000,396,239
-}
-
 /**
  * Use a different chess engine to find misaccuracies.
  * @param {string} position
@@ -198,6 +174,5 @@ function bisect(position, depth) {
 
 export {
   countAllMoves,
-  test,
   bisect
 };

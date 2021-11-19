@@ -45,8 +45,6 @@ function main() {
       chess.init(position);
       const counts = perft.countAllMoves(depth);
       console.log(`depth: ${depth} ${JSON.stringify(counts, null, 2)}`);
-    } else {
-      perft.test();
     }
   } else if (command === 'perft-bisect-utility') {
     // For usage by perftree.

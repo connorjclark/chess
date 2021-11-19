@@ -4,5 +4,9 @@
   "author": "Connor Clark <cjamcl@gmail.com>",
   "devDependencies": {
     "mocha": "^9.1.3"
+  },
+  "scripts": {
+    "test-perft": "yarn mocha perft-test.js",
+    "test": "yarn mocha"
   }
 }
