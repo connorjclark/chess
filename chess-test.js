@@ -1,5 +1,6 @@
 import assert from 'assert';
 import fs from 'fs';
+import {diff} from 'jest-diff';
 import * as chess from './lib.js';
 
 const updateSnapshots = Boolean(process.env.UPDATE);
@@ -39,10 +40,7 @@ function snapshot(text, name) {
     return;
   }
 
-  console.log('----------- failed. expected: ');
-  console.log(expectedSnapshots[name]);
-  console.log('----------- but got: ');
-  console.log(text);
+  console.log(diff(expectedSnapshots[name], text));
   throw new Error('unexpected snapshot');
 }
 
@@ -66,12 +64,12 @@ function addAvailableMoves(pieceFilter) {
   let moves = chess.generateLegalMoves();
   if (pieceFilter) {
     moves = moves.filter(move => {
-      return chess.get(move.from).type === pieceFilter.type;
+      return chess.PIECE_TYPE(chess.get(move.from)) === pieceFilter.type;
     });
   }
 
   if (pieceFilter) {
-    add(`available moves for ${chess.pieceToStringSingleChar(pieceFilter)}: `);
+    add(`available moves for ${chess.pieceToStringSingleChar(chess.PIECE(pieceFilter.type, chess.isWhiteTurn))}: `);
   } else {
     add('available moves: ');
   }

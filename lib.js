@@ -5,13 +5,17 @@
 const STARTING_POSITION = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 const PIECES = {
-  ROOK: 0,
-  KNIGHT: 1,
-  BISHOP: 2,
-  QUEEN: 3,
-  KING: 4,
-  PAWN: 5,
+  ROOK: 1,
+  KNIGHT: 2,
+  BISHOP: 3,
+  QUEEN: 4,
+  KING: 5,
+  PAWN: 6,
 };
+
+const PIECE = (type, isWhite) => (1 << type) + (isWhite ? 0 : 1);
+const PIECE_TYPE = piece => Math.log2(piece >> 1) + 1;
+const PIECE_ISWHITE = piece => (piece & 1) === 0;
 
 const PIECES_BY_SHORTHAND = {
   r: PIECES.ROOK,
@@ -63,13 +67,13 @@ function get(square) {
   return board[square.r][square.f];
 }
 
-function findPiece(type, forWhite) {
+function findPiece(pieceToFind) {
   for (let rank = 0; rank < 8; rank++) {
     for (let file = 0; file < 8; file++) {
       const piece = board[rank][file];
       if (!piece) continue;
 
-      if (piece.type === type && piece.isWhite === forWhite) {
+      if (piece === pieceToFind) {
         return { r: rank, f: file };
       }
     }
@@ -87,7 +91,7 @@ function init(fen = STARTING_POSITION) {
   for (let rank = 0; rank < 8; rank++) {
     board[rank] = [];
     for (let file = 0; file < 8; file++) {
-      board[rank][file] = null;
+      board[rank][file] = 0;
     }
   }
 
@@ -102,7 +106,7 @@ function init(fen = STARTING_POSITION) {
     } else {
       const isWhite = /[A-Z]/.test(char);
       const type = PIECES_BY_SHORTHAND[char.toLowerCase()];
-      board[7 - rank][file] = { isWhite, type };
+      board[7 - rank][file] = PIECE(type, isWhite);
       file += 1;
     }
   }
@@ -178,6 +182,7 @@ let squaresUnderAttackByBlack = [];
 function makeMove(move) {
   const { from, to, capture, secondaryFrom, secondaryTo, promotion } = move;
   const fromPiece = get(from);
+  const fromPieceType = PIECE_TYPE(fromPiece);
   if (!fromPiece) {
     console.error(draw());
     console.error(encodeFEN());
@@ -186,7 +191,7 @@ function makeMove(move) {
   }
 
   const toPiece = get(to);
-  if (toPiece && toPiece.isWhite === fromPiece.isWhite) {
+  if (toPiece && PIECE_ISWHITE(toPiece) === PIECE_ISWHITE(fromPiece)) {
     console.error(draw());
     console.error(encodeFEN());
     console.error(moveToString(move));
@@ -195,7 +200,7 @@ function makeMove(move) {
 
   let stateChange = move.stateChange;
 
-  if (fromPiece.type === PIECES.PAWN && Math.abs(from.r - to.r) === 2) {
+  if (fromPieceType === PIECES.PAWN && Math.abs(from.r - to.r) === 2) {
     stateChange = stateChange || {};
     stateChange.enPassantSquare = { r: (from.r + to.r) / 2, f: from.f };
   } else if (state.enPassantSquare) {
@@ -203,7 +208,7 @@ function makeMove(move) {
     stateChange.enPassantSquare = null;
   }
 
-  if (fromPiece.type === PIECES.KING) {
+  if (fromPieceType === PIECES.KING) {
     if (isWhiteTurn && (state.whiteCastlingKingside || state.whiteCastlingQueenside)) {
       stateChange = stateChange || {};
       stateChange.whiteCastlingKingside = false;
@@ -215,7 +220,7 @@ function makeMove(move) {
     }
   }
 
-  if (fromPiece.type === PIECES.ROOK) {
+  if (fromPieceType === PIECES.ROOK) {
     if (isWhiteTurn && from.f === 0 && state.whiteCastlingQueenside) {
       stateChange = stateChange || {};
       stateChange.whiteCastlingQueenside = false;
@@ -243,9 +248,9 @@ function makeMove(move) {
     state,
   });
   if (promotion !== undefined) {
-    board[to.r][to.f] = { type: promotion, isWhite: isWhiteTurn };
+    board[to.r][to.f] = PIECE(promotion, isWhiteTurn);
   } else {
-    board[to.r][to.f] = board[from.r][from.f];
+    board[to.r][to.f] = get(from);
   }
   board[from.r][from.f] = null;
   if (secondaryFrom && secondaryTo) {
@@ -312,7 +317,7 @@ function generateMoves(forWhite, opts = {}) {
     const piece = get(to);
     if (requireCapture) {
       if (!piece) return;
-      if (piece.isWhite === forWhite) return;
+      if (PIECE_ISWHITE(piece) === forWhite) return;
     }
 
     if (to.r === 0 || to.r === 7) {
@@ -337,8 +342,8 @@ function generateMoves(forWhite, opts = {}) {
 
     const piece = get(capture);
     if (!piece) return;
-    if (piece.isWhite === forWhite) return;
-    if (piece.type !== PIECES.PAWN) return;
+    if (PIECE_ISWHITE(piece) === forWhite) return;
+    if (PIECE_TYPE(piece) !== PIECES.PAWN) return;
 
     moves.push({ from, to, capture });
   }
@@ -361,7 +366,7 @@ function generateMoves(forWhite, opts = {}) {
           continue;
         }
 
-        if (piece.isWhite === forWhite) break;
+        if (PIECE_ISWHITE(piece) === forWhite) break;
 
         moves.push({ from, to });
         break;
@@ -372,14 +377,21 @@ function generateMoves(forWhite, opts = {}) {
   function tryCastling(kingSquare) {
     if (opts.determineAttackingOnly) return;
 
+    const isOwnRookAtSquare = square => {
+      const piece = get(square);
+      if (!piece) return false;
+
+      return PIECE_TYPE(piece) === PIECES.ROOK && PIECE_ISWHITE(piece) === forWhite;
+    };
+
     // The king has not previously moved;
     // Your chosen rook has not previously moved;
     const queenside =
       (forWhite ? state.whiteCastlingQueenside : state.blackCastlingQueenside) &&
-      get({ r: kingSquare.r, f: 0 })?.type === PIECES.ROOK && get({ r: kingSquare.r, f: 0 })?.isWhite === forWhite;
+      isOwnRookAtSquare({ r: kingSquare.r, f: 0 });
     const kingside =
       (forWhite ? state.whiteCastlingKingside : state.blackCastlingKingside) &&
-      get({ r: kingSquare.r, f: 7 })?.type === PIECES.ROOK && get({ r: kingSquare.r, f: 7 })?.isWhite === forWhite;
+      isOwnRookAtSquare({ r: kingSquare.r, f: 7 });
     if (!queenside && !kingside) return;
 
     // The king is not currently in check;
@@ -421,10 +433,11 @@ function generateMoves(forWhite, opts = {}) {
   for (let rank = 0; rank < 8; rank++) {
     for (let file = 0; file < 8; file++) {
       const piece = get({ r: rank, f: file });
-      if (!piece || piece.isWhite !== forWhite) continue;
+      const pieceType = PIECE_TYPE(piece);
+      if (!piece || PIECE_ISWHITE(piece) !== forWhite) continue;
 
       const from = { r: rank, f: file };
-      if (piece.type === PIECES.PAWN) {
+      if (pieceType === PIECES.PAWN) {
         if (!opts.determineAttackingOnly) {
           if (isInBounds({ r: rank + pawnDir, f: file }) && !board[rank + pawnDir][file]) {
             if (rank + pawnDir === pawnPromotionRank) {
@@ -464,16 +477,16 @@ function generateMoves(forWhite, opts = {}) {
             capture: { r: rank, f: state.enPassantSquare.f },
           });
         }
-      } else if (piece.type === PIECES.KING) {
+      } else if (pieceType === PIECES.KING) {
         tryDirections(from, ALL_DIRECTIONS, 1);
         tryCastling(from);
-      } else if (piece.type === PIECES.BISHOP) {
+      } else if (pieceType === PIECES.BISHOP) {
         tryDirections(from, DIAGONAL_DIRECTIONS, 8);
-      } else if (piece.type === PIECES.QUEEN) {
+      } else if (pieceType === PIECES.QUEEN) {
         tryDirections(from, ALL_DIRECTIONS, 8);
-      } else if (piece.type === PIECES.ROOK) {
+      } else if (pieceType === PIECES.ROOK) {
         tryDirections(from, ORTHOGONAL_DIRECTIONS, 8);
-      } else if (piece.type === PIECES.KNIGHT) {
+      } else if (pieceType === PIECES.KNIGHT) {
         tryDirections(from, [
           { r: -2, f: -1 },
           { r: -2, f: 1 },
@@ -512,8 +525,8 @@ function evaluatePosition() {
       const piece = board[rank][file];
       if (!piece) continue;
 
-      const pieceScore = pieceValues[piece.type];
-      if (piece.isWhite) whiteScore += pieceScore;
+      const pieceScore = pieceValues[PIECE_TYPE(piece)];
+      if (PIECE_ISWHITE(piece)) whiteScore += pieceScore;
       else blackScore += pieceScore;
     }
   }
@@ -522,7 +535,7 @@ function evaluatePosition() {
 }
 
 function isKingInCheck(forWhite) {
-  const kingSquare = findPiece(PIECES.KING, forWhite);
+  const kingSquare = findPiece(PIECE(PIECES.KING, forWhite));
   return kingSquare && isUnderAttack(kingSquare, !forWhite);
 }
 
@@ -573,8 +586,8 @@ function moveToString(move) {
 }
 
 function pieceToStringSingleChar(piece) {
-  const char = SHORTHAND_BY_PIECE[piece.type];
-  if (piece.isWhite) return char.toUpperCase();
+  const char = SHORTHAND_BY_PIECE[PIECE_TYPE(piece)];
+  if (PIECE_ISWHITE(piece)) return char.toUpperCase();
   return char;
 }
 
@@ -620,6 +633,8 @@ function toggleTurn() {
 
 export {
   STARTING_POSITION,
+  PIECE,
+  PIECE_TYPE,
   PIECES,
   PIECES_BY_SHORTHAND,
   SHORTHAND_BY_PIECE,
