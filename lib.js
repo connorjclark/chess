@@ -5,16 +5,16 @@
 const STARTING_POSITION = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 const PIECES = {
-  ROOK: 1,
-  KNIGHT: 2,
-  BISHOP: 3,
-  QUEEN: 4,
-  KING: 5,
-  PAWN: 6,
+  ROOK: 1 << 1,
+  KNIGHT: 1 << 2,
+  BISHOP: 1 << 3,
+  QUEEN: 1 << 4,
+  KING: 1 << 5,
+  PAWN: 1 << 6,
 };
 
-const PIECE = (type, isWhite) => (1 << type) + (isWhite ? 0 : 1);
-const PIECE_TYPE = piece => Math.log2(piece >> 1) + 1;
+const PIECE = (type, isWhite) => type + (isWhite ? 0 : 1);
+const PIECE_TYPE = piece => piece & 0b11111110;
 const PIECE_ISWHITE = piece => (piece & 1) === 0;
 
 const PIECES_BY_SHORTHAND = {
