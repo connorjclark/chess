@@ -504,44 +504,12 @@ function generateMoves(forWhite, opts = {}) {
   return moves;
 }
 
-/**
- * Negative score is black advantage, positive is white advantage.
- */
-function evaluatePosition() {
-  const pieceValues = {
-    [PIECES.PAWN]: 1,
-    [PIECES.ROOK]: 5,
-    [PIECES.QUEEN]: 9,
-    [PIECES.KING]: 0,
-    [PIECES.BISHOP]: 3,
-    [PIECES.KNIGHT]: 3,
-  }
-
-  let whiteScore = 0;
-  let blackScore = 0;
-
-  for (let rank = 0; rank < 8; rank++) {
-    for (let file = 0; file < 8; file++) {
-      const piece = board[rank][file];
-      if (!piece) continue;
-
-      const pieceScore = pieceValues[PIECE_TYPE(piece)];
-      if (PIECE_ISWHITE(piece)) whiteScore += pieceScore;
-      else blackScore += pieceScore;
-    }
-  }
-
-  return whiteScore - blackScore;
-}
-
 function isKingInCheck(forWhite) {
   const kingSquare = findPiece(PIECE(PIECES.KING, forWhite));
   return kingSquare && isUnderAttack(kingSquare, !forWhite);
 }
 
-function generateLegalMoves(sortByEvaluator = false) {
-  const moveScores = new Map();
-
+function generateLegalMoves() {
   const legalMoves = generateMoves(isWhiteTurn).filter((move) => {
     let isLegal = true;
 
@@ -554,23 +522,11 @@ function generateLegalMoves(sortByEvaluator = false) {
       makeMove(move);
       const putsKingInCheck = isKingInCheck(!isWhiteTurn);
       if (putsKingInCheck) isLegal = false;
-      if (sortByEvaluator && !putsKingInCheck) {
-        moveScores.set(move, evaluatePosition());
-      }
       undoMove(move);
     }
 
     return isLegal;
   });
-
-  if (sortByEvaluator) {
-    // Return best moves for current player first.
-    if (isWhiteTurn) {
-      legalMoves.sort((a, b) => moveScores.get(b) - moveScores.get(a));
-    } else {
-      legalMoves.sort((a, b) => moveScores.get(a) - moveScores.get(b));
-    }
-  }
 
   return legalMoves;
 }
@@ -635,6 +591,7 @@ export {
   STARTING_POSITION,
   PIECE,
   PIECE_TYPE,
+  PIECE_ISWHITE,
   PIECES,
   PIECES_BY_SHORTHAND,
   SHORTHAND_BY_PIECE,

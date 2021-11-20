@@ -1,5 +1,6 @@
 import * as chess from './lib.js';
 import * as perft from './perft.js';
+import { determineNextMove } from './ai.js';
 
 function main() {
   const args = {};
@@ -24,16 +25,14 @@ function main() {
     chess.draw();
 
     setInterval(() => {
-      const moves = chess.generateLegalMoves(true);
-      if (moves.length === 0) {
+      const move = determineNextMove();
+      if (!move) {
         const result = chess.isKingInCheck(chess.isWhiteTurn) ? `${chess.isWhiteTurn ? 'black' : 'white'} wins` : 'draw';
         console.log({ result, isWhiteTurn: chess.isWhiteTurn });
         process.exit(0);
       }
 
-      // const nextMove = moves[Math.floor(Math.random() * moves.length)];
-      const nextMove = moves[0];
-      chess.makeMove(nextMove);
+      chess.makeMove(move);
       console.log(chess.draw());
     }, 300);
   } else if (command === 'perft') {
