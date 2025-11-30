@@ -2,6 +2,19 @@ import * as chess from './lib.js';
 import * as perft from './perft.js';
 import { determineNextMove } from './ai.js';
 
+import {Chess} from './wasm-chess/pkg/wasm_chess.js';
+
+const c = Chess.new();
+// c.set_board(chess.STARTING_POSITION);
+c.set_board('8/8/8/8/8/3r4/4p3/4K3 w - - 0 1');
+console.log(c.get_fen());
+console.log(c.get_moves());
+// console.log(c.make_move(1, 1, 2, 1));
+console.log(c.get_fen());
+// console.log(c.undo_move());
+// console.log(c.get_fen());
+console.log('-----');
+
 function main() {
   const args = {};
   for (let i = 3; i < process.argv.length; i++) {
@@ -35,6 +48,9 @@ function main() {
       chess.makeMove(move);
       console.log(chess.draw());
     }, 300);
+  } else if (command === 'moves') {
+    chess.init(position);
+    console.log(chess.generateLegalMoves().map(chess.moveToString));
   } else if (command === 'perft') {
     const depth = args.depth !== undefined ? Number(args.depth) : 4;
     if (args.bisect) {

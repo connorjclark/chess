@@ -8,6 +8,7 @@
   },
   "scripts": {
     "test-perft": "yarn mocha perft-test.js",
-    "test": "yarn mocha"
+    "test": "yarn mocha",
+    "build": "cd wasm-chess; wasm-pack build --target nodejs"
   }
 }
